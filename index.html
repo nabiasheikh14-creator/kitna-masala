@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- A-Frame 1.5.0 is the version MindAR 1.2.5 is built against -->
-  <script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <!-- Served from this project (not a CDN), so they load wherever the app loads.
+       A-Frame 1.5.0 is the version MindAR 1.2.5 is built against. -->
+  <script src="lib/aframe-1.5.0.min.js"></script>
+  <script src="lib/mindar-image-aframe-1.2.5.prod.js"></script>
 
   <style>
     /* Kitna Masala? brand */
@@ -564,9 +565,18 @@ const startScreen = document.getElementById("startScreen");
 const say = (msg) => { startSub.textContent = msg; };
 let started = false;
 
+let waited = 0;
 function startAR() {
   const sys = sceneEl.systems && sceneEl.systems["mindar-image-system"];
-  if (!sys) { say("Still loading the AR engine…"); sceneEl.addEventListener("loaded", startAR, { once: true }); return; }
+  if (!sys) {
+    // Check again every half second rather than relying on an event that may already have fired
+    waited += 0.5;
+    const engine = window.AFRAME ? "ok" : "missing";
+    const ar = window.AFRAME && AFRAME.systems && AFRAME.systems["mindar-image-system"] ? "ok" : "missing";
+    say(waited < 15 ? "Loading the AR engine…" : `Couldn't load the AR engine (3D: ${engine}, tracking: ${ar}). Check your connection and reload.`);
+    if (waited < 15) setTimeout(startAR, 500);
+    return;
+  }
   say("Asking for the camera. Tap Allow.");
   try { sys.start(); } catch (e) { say("Couldn't start: " + e.message); return; }
 
