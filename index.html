@@ -25,7 +25,11 @@
       --chai: #EBDCC4;     /* muted surface */
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); font-family: "Poppins", system-ui, sans-serif; color: var(--ink); }
+    html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Poppins", system-ui, sans-serif; color: var(--ink); }
+    /* Only the root gets a colour: the camera video sits behind the page (z-index -2),
+       so an opaque body background would cover it */
+    html { background: var(--ink); }
+    body { background: transparent; }
     a-scene { position: fixed; inset: 0; }
     .urdu { font-family: "Noto Nastaliq Urdu", serif; direction: rtl; }
     .brand { font-family: "Baloo 2", "Poppins", sans-serif; }
