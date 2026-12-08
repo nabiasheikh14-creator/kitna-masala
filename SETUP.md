@@ -9,7 +9,7 @@ A web AR helper for the Shan Special Bombay Biryani box. Point a phone at the fr
 - `index.html`: the app
 - `targets.mind`: the tracking file, already made from your box photo and tested on both front photos
 - `box-front.jpg`: the straightened photo the tracking file was made from
-- `phone-mockups.png`: the four screens (scan → Bas itna! → what you need → steps)
+- `phone-mockups.png`: start → box found → ingredients → a step with timer → settings
 
 ## 1. Put it online (5 minutes)
 The phone camera only works over HTTPS, so open it from a hosted link, not from a file.
@@ -26,13 +26,19 @@ The phone camera only works over HTTPS, so open it from a hosted link, not from 
 - `videoUrl`: add a recipe video link to show the "Watch the full recipe" button.
 - Ingredients and step text: taken from the back of the box. The "It should look like" lines are written for this prototype; check them with someone who cooks biryani often.
 
-## Brand: Kitna Masala? / Bas itna!
-- Voice: an aunt on the phone. Short, warm, a little Roman Urdu ("beta", "arre", "ho gaya").
-- Colours: ink #1E1A2E, haldi #F5B83D, cream #FFF6E8, pudina #7FD1AE (mild), mirch coral #FF6B4A (normal).
-  Chosen to sit next to Shan's green without using its red and yellow.
-- Type: Baloo 2 for headings, Poppins for body, Noto Nastaliq Urdu for Urdu.
-- Logo: the question mark is a spoon holding masala (SVG in the top bar of index.html).
-- Everything appears on the box face, one layer at a time, so it stays in view wherever the box is.
+## Brand: Kitna Masala? / Bas itna.
+- Look: hand-painted Karachi signboard and retro sticker. Urdu lettering (Gulzar) with an ink outline and block shadow, over a chunky Latin wordmark (Bowlby One). Headings in Anton, body in Poppins. All fonts are served from `fonts/`.
+- Colours: lead with cream #F3E8CC, carrot #F96015 and ink #221A14. Support with sun #FFC926, forest #18542A and kiwi #9ABC05 (mild). Tomato #D52518 only for warnings.
+  Never put tomato red and sun yellow together: that is Shan's own logo.
+- The logo is a typographic placeholder. Replace it with hand-lettering.
+
+## How it works
+1. Start camera → hold up the box → "Bas itna!" appears on the box with a cut line on the sachet.
+2. Choose people (1, 2, 4, 6) and spice (Mild or Normal).
+3. Open the recipe. The camera pauses and the recipe stays on screen, so the box can go down.
+   Ingredients scale to your choice, each step has "It should look like" and timers, and the screen stays awake.
+4. "↺ Box" brings the camera back to measure again. "No box? See the recipe" skips the camera.
+5. Ammi's tips: fill the `tip` field of each step in `index.html`. Empty tips don't show.
 
 ## For the portfolio
 Unofficial student concept, not affiliated with Shan Foods. The app shows this label on screen.

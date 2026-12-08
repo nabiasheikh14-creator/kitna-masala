@@ -2,214 +2,329 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#1E1A2E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#221A14" />
   <title>Kitna Masala? Bas itna. (student concept)</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Served from this project (not a CDN), so they load wherever the app loads.
+  <!-- Everything is served from this project, so it loads wherever the app loads.
        A-Frame 1.5.0 is the version MindAR 1.2.5 is built against. -->
   <script src="lib/aframe-1.5.0.min.js"></script>
   <script src="lib/mindar-image-aframe-1.2.5.prod.js"></script>
 
   <style>
-    /* Kitna Masala? brand */
+    @font-face { font-family: "Gulzar"; src: url("fonts/gulzar.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Anton"; src: url("fonts/anton.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Bowlby One"; src: url("fonts/bowlby-one.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Poppins"; font-weight: 400; src: url("fonts/poppins-400.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Poppins"; font-weight: 500; src: url("fonts/poppins-500.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Poppins"; font-weight: 600; src: url("fonts/poppins-600.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Poppins"; font-weight: 700; src: url("fonts/poppins-700.woff2") format("woff2"); font-display: swap; }
+
+    /* ---------- Kitna Masala? brand ----------
+       Lead: cream, carrot, ink. Support: sun, forest, kiwi. Tomato only for warnings.
+       Never put tomato red and sun yellow together: that's Shan's own logo. */
     :root {
-      --ink: #1E1A2E;      /* deep ink: text, panels */
-      --haldi: #F5B83D;    /* turmeric: brand colour, highlights */
-      --cream: #FFF6E8;    /* doodh: surfaces */
-      --pudina: #7FD1AE;   /* mint: mild */
-      --mirch: #FF6B4A;    /* coral chilli: normal spice */
-      --chai: #EBDCC4;     /* muted surface */
+      --cream: #F3E8CC;
+      --paper: #FBF5E6;
+      --ink: #221A14;
+      --carrot: #F96015;
+      --sun: #FFC926;
+      --forest: #18542A;
+      --kiwi: #9ABC05;
+      --tomato: #D52518;
+      --shadow: 4px 4px 0 var(--ink);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Poppins", system-ui, sans-serif; color: var(--ink); }
-    /* Only the root gets a colour: the camera video sits behind the page (z-index -2),
-       so an opaque body background would cover it */
+    /* Only the root gets a colour: the camera video sits behind the page (z-index -2) */
     html { background: var(--ink); }
     body { background: transparent; }
     a-scene { position: fixed; inset: 0; }
-    .urdu { font-family: "Noto Nastaliq Urdu", serif; direction: rtl; }
-    .brand { font-family: "Baloo 2", "Poppins", sans-serif; }
-
-    /* Top bar with the logo, always visible */
-    #topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 16;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      background: linear-gradient(to bottom, rgba(30,26,46,.85), rgba(30,26,46,0));
-      pointer-events: none;
-    }
-    #topbar svg { height: 34px; width: auto; }
-    #disclaimer { font-size: 10px; color: rgba(255,246,232,.75); text-align: right; line-height: 1.3; max-width: 40vw; }
-
-    /* Scanning screen */
-    #scanHint {
-      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; pointer-events: none; z-index: 5; color: var(--cream); text-align: center; padding: 24px;
-    }
-    #scanHint .frame {
-      width: 58vw; max-width: 280px; aspect-ratio: 4.4 / 6.3; border-radius: 20px; position: relative;
-      box-shadow: 0 0 0 9999px rgba(30,26,46,.35);
-    }
-    #scanHint .frame::before, #scanHint .frame::after {
-      content: ""; position: absolute; inset: 0; border-radius: 20px; border: 4px solid var(--haldi);
-      -webkit-mask: linear-gradient(#000 0 0) top/100% 22% no-repeat, linear-gradient(#000 0 0) bottom/100% 22% no-repeat;
-              mask: linear-gradient(#000 0 0) top/100% 22% no-repeat, linear-gradient(#000 0 0) bottom/100% 22% no-repeat;
-    }
-    #scanHint .frame::after { animation: pulse 1.6s ease-in-out infinite; }
-    #scanHint .say {
-      background: var(--cream); color: var(--ink); border-radius: 18px 18px 18px 4px; padding: 10px 16px;
-      font: 700 20px "Baloo 2", sans-serif; line-height: 1.15; box-shadow: 0 6px 20px rgba(0,0,0,.3);
-    }
-    #scanHint .sub { margin: 0; font-size: 14px; opacity: .9; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-    #scanHint.hidden { display: none; }
     .a-enter-vr, .a-enter-ar, .a-orientation-modal { display: none !important; }
-    #startScreen {
-      position: fixed; inset: 0; z-index: 15; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 16px; padding: 28px; text-align: center; color: var(--cream); background: var(--ink);
-    }
-    #startScreen .say {
-      background: var(--cream); color: var(--ink); border-radius: 18px 18px 18px 4px; padding: 10px 16px;
-      font: 800 24px "Baloo 2", sans-serif; line-height: 1.15;
-    }
-    #startScreen .sub { margin: 0; font-size: 15px; line-height: 1.45; max-width: 300px; opacity: .9; }
-    #startScreen .small { font-size: 12px; opacity: .65; }
-    #startBtn {
-      pointer-events: auto; border: 0; border-radius: 999px; background: var(--haldi); color: var(--ink);
-      font: 800 20px "Baloo 2", sans-serif; padding: 12px 34px; box-shadow: 0 6px 20px rgba(0,0,0,.35);
-    }
-    #startBtn:disabled { opacity: .7; }
-    #camError {
-      position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
-      padding: 20px; background: rgba(30,26,46,.85);
-    }
-    #camError .card { background: var(--cream); border-radius: 22px; padding: 20px 20px 18px; max-width: 380px; font-size: 14px; line-height: 1.45; }
-    #camError h2 { margin: 0 0 6px; font-size: 26px; }
-    #camError p { margin: 0 0 10px; }
-    #camError .small { font-size: 12px; opacity: .75; }
-    #camError button {
-      width: 100%; min-height: 46px; border: 0; border-radius: 999px; background: var(--haldi);
-      font: 800 18px "Baloo 2", sans-serif; color: var(--ink);
-    }  /* MindAR adds .hidden once the box is found */
-    @keyframes pulse { 50% { opacity: .35; transform: scale(.97); } }
+    button { font-family: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
 
-    /* Bottom sheet */
+    .grain::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .2; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .13  0 0 0 0 .1  0 0 0 0 .08  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    /* Logo lockup: Urdu lettering over a chunky Latin wordmark */
+    .lockup { position: relative; display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+    .lockup .ur {
+      font-family: "Gulzar", serif; direction: rtl; color: var(--carrot); line-height: 1.55; padding: 0 .1em;
+      -webkit-text-stroke: .06em var(--ink); paint-order: stroke fill;
+      text-shadow: .02em .02em 0 var(--ink), .04em .04em 0 var(--ink), .06em .06em 0 var(--ink), .08em .08em 0 var(--ink);
+    }
+    .lockup .en {
+      font-family: "Bowlby One", sans-serif; color: var(--cream); font-size: .34em; white-space: nowrap; margin-top: -.62em;
+      -webkit-text-stroke: .07em var(--ink); paint-order: stroke fill;
+      text-shadow: .03em .03em 0 var(--ink), .06em .06em 0 var(--ink), .09em .09em 0 var(--ink);
+    }
+    .lockup .burst { position: absolute; width: .34em; height: .34em; right: -.12em; top: .02em; transform: rotate(12deg); }
+
+    /* Sticker buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 54px; padding: 0 26px; border: 3px solid var(--ink); border-radius: 16px;
+      background: var(--carrot); color: var(--ink); box-shadow: var(--shadow);
+      font: 400 19px "Bowlby One", sans-serif; letter-spacing: .01em; text-transform: uppercase;
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+    .btn:disabled { opacity: .65; }
+    .btn.ghost { background: var(--paper); }
+    .btn.sun { background: var(--sun); }
+    .link { background: none; border: 0; padding: 8px; font: 600 14px "Poppins", sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ---------- Start ---------- */
+    #startScreen {
+      position: fixed; inset: 0; z-index: 30; background: var(--cream);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      padding: calc(24px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom)); text-align: center;
+    }
+    #startScreen .lockup { font-size: 86px; }
+    /* On cream, the wordmark goes ink with a carrot block shadow so it doesn't look hollow */
+    #startScreen .lockup .en { color: var(--ink); -webkit-text-stroke: 0; text-shadow: .05em .05em 0 var(--carrot); }
+    #startScreen .tag { font: 400 26px "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; margin: -6px 0 0; }
+    #startScreen .tag b { color: var(--carrot); font-weight: 400; }
+    #startScreen .intro { margin: 0; max-width: 320px; font-size: 15px; line-height: 1.5; }
+    #startSub { margin: 0; font-size: 12.5px; min-height: 18px; opacity: .75; }
+    #startScreen .fine { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 0; right: 0; font-size: 10.5px; opacity: .6; }
+
+    /* ---------- Camera ---------- */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 12; pointer-events: none;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: linear-gradient(to bottom, rgba(34,26,20,.9), rgba(34,26,20,0));
+    }
+    #topbar .word {
+      font: 400 19px "Bowlby One", sans-serif; color: var(--cream);
+      -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 2px 2px 0 var(--ink);
+    }
+    #topbar .word span { color: var(--carrot); }
+    #topbar .fine { font-size: 9.5px; color: rgba(243,232,204,.7); text-align: right; line-height: 1.3; }
+
+    #scanHint {
+      position: fixed; inset: 0; z-index: 5; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px;
+    }
+    #scanHint.hidden { display: none; }  /* MindAR adds .hidden once the box is found */
+    #scanHint .frame { width: 56vw; max-width: 260px; aspect-ratio: 4.4 / 6.3; position: relative; }
+    #scanHint .frame i { position: absolute; width: 38px; height: 38px; border: 5px solid var(--cream); }
+    #scanHint .frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
+    #scanHint .frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
+    #scanHint .frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
+    #scanHint .frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; }
+    #scanHint .frame { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes breathe { 50% { transform: scale(.96); opacity: .7; } }
+    .sticker {
+      background: var(--sun); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow);
+      padding: 10px 16px; text-align: center;
+    }
+    .sticker b { display: block; font: 400 18px "Bowlby One", sans-serif; text-transform: uppercase; }
+    .sticker small { font-size: 12.5px; }
+
+    #lostNote {
+      position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 11;
+      display: none; white-space: nowrap; padding: 7px 14px; border-radius: 999px;
+      background: var(--cream); border: 2.5px solid var(--ink); font: 600 13px "Poppins", sans-serif;
+    }
+
+    /* Sheet under the box */
     #controls {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-      background: var(--cream); color: var(--ink);
-      border-radius: 26px 26px 0 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
-      box-shadow: 0 -8px 28px rgba(0,0,0,.35);
-      transform: translateY(110%); transition: transform .35s cubic-bezier(.2,.9,.3,1.2);
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--paper);
+      border-top: 3px solid var(--ink); border-radius: 22px 22px 0 0;
+      padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+      transform: translateY(110%); transition: transform .35s cubic-bezier(.2,.9,.3,1.15);
     }
     #controls.show { transform: translateY(0); }
-    #controls .grab { width: 40px; height: 5px; border-radius: 5px; background: var(--chai); margin: 0 auto 10px; }
-    .row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .row:last-child { margin-bottom: 0; }
-    .row.two { gap: 10px; align-items: flex-end; }
-    .col { flex: 1; min-width: 0; }
-    .cap { font: 700 15px "Baloo 2", sans-serif; margin: 0 0 4px 6px; line-height: 1; }
-    .cap span { font: 500 10.5px "Poppins", sans-serif; opacity: .6; margin-left: 2px; }
-    .seg { display: flex; flex: 1; background: var(--chai); border-radius: 999px; padding: 4px; gap: 4px; }
+    .seg-row { display: flex; gap: 10px; margin-bottom: 12px; }
+    .seg-col { flex: 1; min-width: 0; }
+    .cap { font: 400 15px "Anton", sans-serif; text-transform: uppercase; letter-spacing: .03em; margin: 0 0 5px 2px; }
+    .cap span { font: 500 11px "Poppins", sans-serif; text-transform: none; letter-spacing: 0; opacity: .6; margin-left: 3px; }
+    .seg { display: flex; border: 2.5px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--paper); }
     .seg button {
-      flex: 1; min-height: 42px; border: 0; border-radius: 999px; background: transparent; color: var(--ink);
-      font: 700 17px "Baloo 2", sans-serif; padding: 0 4px;
+      flex: 1; min-height: 42px; border: 0; border-left: 2.5px solid var(--ink); background: transparent;
+      font: 600 16px "Poppins", sans-serif; color: var(--ink); padding: 0 2px;
     }
-    .seg button.on { background: var(--ink); color: var(--haldi); }
-    #spice button[data-s="mild"].on { background: var(--pudina); color: var(--ink); }
-    #spice button[data-s="normal"].on { background: var(--mirch); color: var(--ink); }
-    .steps { display: flex; flex: 1; gap: 8px; }
-    .steps button, #videoBtn {
-      flex: 1; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 999px; background: transparent;
-      color: var(--ink); font: 700 18px "Baloo 2", sans-serif;
+    .seg button:first-child { border-left: 0; }
+    .seg button.on { background: var(--ink); color: var(--cream); }
+    #spice button[data-s="mild"].on { background: var(--kiwi); color: var(--ink); }
+    #spice button[data-s="normal"].on { background: var(--carrot); color: var(--ink); }
+    .note {
+      font-size: 12px; line-height: 1.4; margin: -2px 0 12px; padding: 8px 11px; border-radius: 10px;
+      background: #EAF1C9; border: 2px solid var(--ink);
     }
-    .steps button.primary { background: var(--haldi); flex: 1.6; }
-    .steps button:disabled { opacity: .3; }
-    #videoBtn { width: 100%; text-decoration: none; display: flex; align-items: center; justify-content: center; }
-    #mildNote {
-      display: none; font-size: 12px; line-height: 1.3; margin: -2px 0 10px; padding: 7px 11px;
-      border-radius: 14px; background: #D9F2E7;
+    #openRecipe { width: 100%; }
+    .hint { text-align: center; font-size: 11.5px; opacity: .65; margin: 9px 0 0; }
+
+    /* ---------- Recipe (stays on screen without the box) ---------- */
+    #recipe {
+      position: fixed; inset: 0; z-index: 20; background: var(--paper); display: none; flex-direction: column;
     }
-    #lostNote {
-      position: fixed; top: calc(62px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 11;
-      background: var(--haldi); color: var(--ink); font: 700 15px "Baloo 2", sans-serif; padding: 8px 16px; border-radius: 999px;
-      display: none; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.3);
+    #recipe.show { display: flex; }
+    #recipe header {
+      background: var(--ink); color: var(--cream);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 14px; display: flex; align-items: center; gap: 10px;
     }
+    #recipe header .word { font: 400 15px "Bowlby One", sans-serif; flex: 1; white-space: nowrap; }
+    #recipe header .word span { color: var(--carrot); }
+    .chip {
+      border: 2px solid var(--cream); color: var(--cream); background: transparent; border-radius: 999px;
+      padding: 6px 12px; font: 600 12px "Poppins", sans-serif; white-space: nowrap;
+    }
+    #progress { display: flex; gap: 5px; padding: 12px 16px 0; }
+    #progress i { flex: 1; height: 6px; border-radius: 6px; background: #E6DCC2; }
+    #progress i.on { background: var(--carrot); }
+    #page { flex: 1; overflow-y: auto; padding: 16px 18px 24px; position: relative; }
+    .kicker { font: 400 15px "Anton", sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--carrot); margin: 4px 0 2px; }
+    .title { font: 400 40px/1.02 "Anton", sans-serif; text-transform: uppercase; margin: 0 0 12px; }
+    .ur-line { font: 400 22px/2 "Gulzar", serif; direction: rtl; text-align: right; margin: 0 0 10px; opacity: .85; }
+    .body { font-size: 18px; line-height: 1.55; margin: 0 0 16px; }
+    .look {
+      background: var(--forest); color: var(--cream); border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow);
+      padding: 14px 16px; margin: 0 0 16px;
+    }
+    .look b { display: block; font: 400 14px "Anton", sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--sun); margin-bottom: 4px; }
+    .look p { margin: 0; font-size: 16px; line-height: 1.45; }
+    .tip { background: var(--cream); border: 2.5px dashed var(--ink); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+    .tip b { font: 400 14px "Anton", sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--carrot); display: block; }
+    .timer { display: flex; align-items: center; gap: 12px; }
+    .timer .clock { font: 400 34px "Anton", sans-serif; min-width: 92px; }
+    .list { list-style: none; padding: 0; margin: 0 0 16px; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; background: #fff8ea; }
+    .list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 2px solid #E6DCC2; font-size: 16px; }
+    .list li:first-child { border-top: 0; }
+    .list li span { opacity: .65; font-size: 13px; display: block; }
+    .list li strong { white-space: nowrap; font-weight: 700; }
+    .list li.masala { background: var(--sun); }
+    #recipe footer {
+      display: flex; gap: 10px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      border-top: 3px solid var(--ink); background: var(--paper);
+    }
+    #recipe footer .btn { flex: 1; padding: 0 10px; font-size: 16px; white-space: nowrap; }
+    #recipe footer .btn.ghost { flex: .7; }
+
+    /* Settings sheet inside the recipe */
+    #prefs {
+      position: fixed; inset: 0; z-index: 25; background: rgba(34,26,20,.55); display: none; align-items: flex-end;
+    }
+    #prefs.show { display: flex; }
+    #prefs .panel { width: 100%; background: var(--paper); border-top: 3px solid var(--ink); border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); }
+
+    /* ---------- Camera blocked ---------- */
+    #camError { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(34,26,20,.85); }
+    #camError .card { background: var(--cream); border: 3px solid var(--ink); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; max-width: 380px; font-size: 14px; line-height: 1.45; }
+    #camError h2 { margin: 0 0 6px; font: 400 30px "Anton", sans-serif; text-transform: uppercase; }
+    #camError p { margin: 0 0 10px; }
+    #camError .small { font-size: 12px; opacity: .75; }
+    #camError .btn { width: 100%; }
   </style>
 </head>
 <body>
 
+  <!-- Start -->
+  <div id="startScreen" class="grain">
+    <div class="lockup" aria-label="Kitna Masala?">
+      <svg class="burst" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 L58 34 L88 14 L70 44 L98 52 L68 60 L84 90 L54 70 L46 98 L40 68 L10 86 L28 58 L2 48 L32 40 L14 12 L44 30 Z" fill="#FFC926" stroke="#221A14" stroke-width="5" stroke-linejoin="round"/></svg>
+      <span class="ur">کتنا مصالحہ؟</span>
+      <span class="en">KITNA MASALA?</span>
+    </div>
+    <p class="tag"><b>Bas itna.</b> Just this much.</p>
+    <p class="intro">Hold up a Shan Special Bombay Biryani box. I'll show you how much of the sachet to use, then walk you through the cooking.</p>
+    <button id="startBtn" class="btn">Start camera</button>
+    <p id="startSub">Your phone will ask to use the camera. Tap Allow.</p>
+    <button id="skipBtn" class="link">No box? See the recipe</button>
+    <p class="fine">Student concept · not affiliated with Shan Foods</p>
+  </div>
+
+  <!-- Camera layer -->
   <div id="topbar">
-    <!-- Logo: the question mark is a spoon holding a pile of masala -->
-    <svg viewBox="0 0 252 48" role="img" aria-label="Kitna Masala?">
-      <text x="0" y="36" font-family="Baloo 2, Poppins, sans-serif" font-weight="800" font-size="34" fill="#FFF6E8" textLength="200" lengthAdjust="spacingAndGlyphs">Kitna Masala</text>
-      <g transform="translate(214 4)">
-        <path d="M6 12 C6 2, 26 0, 26 12 C26 20, 16 21, 16 28" fill="none" stroke="#F5B83D" stroke-width="5" stroke-linecap="round"/>
-        <ellipse cx="16" cy="37" rx="9" ry="6" fill="#F5B83D"/>
-        <path d="M9 35 Q16 26 23 35 Z" fill="#FF6B4A"/>
-      </g>
-    </svg>
-    <div id="disclaimer">Student concept<br>not affiliated with Shan Foods</div>
+    <div class="word">KITNA MASALA<span>?</span></div>
+    <div class="fine">Student concept<br>not affiliated with Shan Foods</div>
   </div>
 
   <div id="scanHint">
-    <div class="say">Show me the masala box, beta!</div>
-    <div class="frame"></div>
-    <p class="sub" id="scanSub">Point your camera at the front of the box</p>
+    <div class="sticker"><b>Show me the box</b><small>Front side, in good light</small></div>
+    <div class="frame"><i></i><i></i><i></i><i></i></div>
   </div>
 
-  <div id="startScreen">
-    <div class="say">Kitna masala? Let's find out.</div>
-    <p class="sub">Point your phone at a Shan Bombay Biryani box and I'll show you exactly how much to use.</p>
-    <button id="startBtn">Start camera</button>
-    <p class="sub small" id="startSub">Your phone will ask to use the camera. Tap Allow.</p>
-  </div>
-
-  <div id="camError">
-    <div class="card">
-      <h2 class="brand">Arre, no camera!</h2>
-      <p>Your browser didn't let the page use the camera. To fix it:</p>
-      <p><b>iPhone (Safari):</b> tap <b>aA</b> in the address bar → <b>Website Settings</b> → <b>Camera</b> → <b>Allow</b>.<br>
-         If that's not there: <b>Settings</b> → <b>Apps</b> → <b>Safari</b> → <b>Camera</b> → <b>Ask</b>.</p>
-      <p><b>Android (Chrome):</b> tap the icon left of the address → <b>Permissions</b> → <b>Camera</b> → <b>Allow</b>.</p>
-      <p class="small">Opened from WhatsApp or Instagram? Open the link in Safari or Chrome instead.</p>
-      <button onclick="location.reload()">Try again</button>
-    </div>
-  </div>
-
-  <div id="lostNote">Arre, where did the box go?</div>
+  <div id="lostNote">Box out of view. You can still open the recipe.</div>
 
   <div id="controls">
-    <div class="grab"></div>
-    <div class="row two">
-      <div class="col" style="flex:1.25">
-        <div class="cap">Kitne log? <span>cooking for</span></div>
+    <div class="seg-row">
+      <div class="seg-col" style="flex:1.35">
+        <div class="cap">Kitne log? <span>people</span></div>
         <div class="seg" id="serves">
           <button data-n="1">1</button>
           <button data-n="2" class="on">2</button>
           <button data-n="4">4</button>
+          <button data-n="6">6</button>
         </div>
       </div>
-      <div class="col">
-        <div class="cap">Mirch? <span>spice</span></div>
+      <div class="seg-col">
+        <div class="cap">Mirch <span>spice</span></div>
         <div class="seg" id="spice">
           <button data-s="mild">Mild</button>
           <button data-s="normal" class="on">Normal</button>
         </div>
       </div>
     </div>
-    <div id="mildNote"><b>Heads up, beta:</b> the masala carries the salt. Less masala means less salt, so add a pinch to taste.</div>
-    <div class="row">
-      <div class="steps">
-        <button id="backBtn" disabled>‹ Back</button>
-        <button id="nextBtn" class="primary">What do I need? ›</button>
+    <div class="note mildNote hidden"><b>Mild means less masala, and the masala holds the salt.</b> Add a pinch of salt to taste.</div>
+    <button id="openRecipe" class="btn">Open the recipe →</button>
+    <p class="hint">It stays on screen. You can put the box down.</p>
+  </div>
+
+  <!-- Recipe -->
+  <div id="recipe">
+    <header>
+      <div class="word">KITNA MASALA<span>?</span></div>
+      <button class="chip" id="prefsBtn">2 people · Normal</button>
+      <button class="chip" id="remeasure">↺ Box</button>
+    </header>
+    <div id="progress"></div>
+    <div id="page"></div>
+    <footer>
+      <button id="backBtn" class="btn ghost">‹ Back</button>
+      <button id="nextBtn" class="btn">Next ›</button>
+    </footer>
+  </div>
+
+  <div id="prefs">
+    <div class="panel">
+      <div class="seg-row">
+        <div class="seg-col" style="flex:1.35">
+          <div class="cap">Kitne log? <span>people</span></div>
+          <div class="seg" id="serves2">
+            <button data-n="1">1</button>
+            <button data-n="2" class="on">2</button>
+            <button data-n="4">4</button>
+            <button data-n="6">6</button>
+          </div>
+        </div>
+        <div class="seg-col">
+          <div class="cap">Mirch <span>spice</span></div>
+          <div class="seg" id="spice2">
+            <button data-s="mild">Mild</button>
+            <button data-s="normal" class="on">Normal</button>
+          </div>
+        </div>
       </div>
+      <div class="note mildNote hidden"><b>Mild means less masala, and the masala holds the salt.</b> Add a pinch of salt to taste.</div>
+      <button class="btn sun" id="prefsDone" style="width:100%">Done</button>
     </div>
-    <div class="row" id="videoRow">
-      <a id="videoBtn" target="_blank" rel="noopener">▶ Watch the full recipe</a>
+  </div>
+
+  <div id="camError">
+    <div class="card">
+      <h2>No camera, beta</h2>
+      <p>Your browser didn't let the page use the camera. To fix it:</p>
+      <p><b>iPhone (Safari):</b> tap <b>aA</b> in the address bar → <b>Website Settings</b> → <b>Camera</b> → <b>Allow</b>.<br>
+         Or: <b>Settings</b> → <b>Apps</b> → <b>Safari</b> → <b>Camera</b> → <b>Ask</b>.</p>
+      <p><b>Android (Chrome):</b> tap the icon left of the address → <b>Permissions</b> → <b>Camera</b> → <b>Allow</b>.</p>
+      <p class="small">Opened from WhatsApp or Instagram? Open the link in Safari or Chrome instead.</p>
+      <button class="btn" onclick="location.reload()">Try again</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="link" onclick="openRecipe()">Or see the recipe without the box</button></p>
     </div>
   </div>
 
@@ -219,357 +334,282 @@
     renderer="colorManagement: true; physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
-
     <a-assets>
-      <canvas id="fillCanvas" width="512" height="512"></canvas>
-      <canvas id="stepCanvas" width="640" height="640"></canvas>
+      <canvas id="fillCanvas" width="512" height="733"></canvas>
     </a-assets>
-
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-    <!-- Everything inside this entity is pinned to the box front.
-         MindAR makes the box 1 unit wide, centred on 0,0. -->
+    <!-- Pinned to the box front. MindAR makes the box 1 unit wide, centred on 0,0. -->
     <a-entity id="target" mindar-image-target="targetIndex: 0">
-      <a-plane id="fillPlane" position="0 0 0.01" width="1" height="1"
+      <a-plane id="fillPlane" position="0 0 0.01" width="1" height="1.432"
                material="shader: flat; src: #fillCanvas; transparent: true"></a-plane>
-      <a-plane id="stepPlane" position="0 0.22 0.02" width="0.94" height="0.94" visible="false"
-               material="shader: flat; src: #stepCanvas; transparent: true"></a-plane>
     </a-entity>
   </a-scene>
 
 <script>
 /* =====================================================================
-   SETTINGS, taken from the Shan Special Bombay Biryani box
+   RECIPE DATA, from the Shan Special Bombay Biryani box
    (big pack: 2 sachets × 60 g; the recipe on the back is for ONE sachet)
    ===================================================================== */
 const CONFIG = {
-  boxAspect: 6.3 / 4.4,      // front of the box: 6.3 in tall, 4.4 in wide
+  boxAspect: 6.3 / 4.4,      // box front: 6.3 in tall, 4.4 in wide
   sachetServes: 6,           // 12 servings per box of 2 sachets → 6 per sachet
   sachetGrams: 60,
   dishName: "Bombay Biryani",
-  videoUrl: "",              // add a recipe video link, or leave "" to hide the button
 
   // Per ONE sachet, from the back of the box
   ingredients: [
-    { name: "Meat on bones",   qty: 1000, unit: "g" },
-    { name: "Basmati rice",    qty: 750,  unit: "g", note: "washed & soaked" },
+    { name: "Meat on bones",   qty: 1000, unit: "g", note: "small pieces" },
+    { name: "Basmati rice",    qty: 750,  unit: "g", note: "washed and soaked" },
     { name: "Onions",          qty: 300,  unit: "g", note: "finely sliced" },
     { name: "Tomatoes",        qty: 300,  unit: "g", note: "diced" },
-    { name: "Potatoes",        qty: 250,  unit: "g", note: "quartered" },
+    { name: "Potatoes",        qty: 250,  unit: "g", note: "peeled and quartered" },
     { name: "Plain yogurt",    qty: 200,  unit: "g", note: "whipped" },
     { name: "Cooking oil",     qty: 175,  unit: "ml" },
-    { name: "Garlic + ginger paste", qty: 6, unit: "tsp each" }
+    { name: "Garlic paste",    qty: 6,    unit: "tsp" },
+    { name: "Ginger paste",    qty: 6,    unit: "tsp" }
+  ],
+
+  // Ammi's tips go in "tip" (leave "" until you have them). They show as a dashed note.
+  steps: f => [
+    { title: "Onions, then tomatoes",
+      ur: "پیاز سنہری کریں، پھر ٹماٹر ڈال کر بھونیں",
+      body: "Heat the oil and fry the onions until golden. Add the tomatoes and keep frying until the oil separates.",
+      look: "Deep golden onions, and oil shining at the edges of the pan.",
+      tip: "" },
+    { title: "Meat and masala",
+      ur: "گوشت اور مصالحہ ڈال کر گلنے تک پکائیں",
+      body: `Add the meat, garlic, ginger, yogurt, potatoes and your masala. Stir-fry for 10 minutes. Add water (chicken ${cups(2 * f)}, beef or lamb ${cups(4 * f)}), cover and cook on low until the meat is tender. Then turn the heat up and stir until the oil separates.`,
+      look: "Meat soft when pressed, a thick masala, oil sitting on top.",
+      timer: 600, timerLabel: "Stir-fry 10 min",
+      tip: "" },
+    { title: "Boil the rice",
+      ur: "چاول نمک والے پانی میں تین چوتھائی ابالیں",
+      body: `In a separate pot, boil ${Math.max(1, Math.round(3 * f * 2) / 2)} L of water with ${Math.max(1, Math.round(9 * f))} tsp salt. Add the soaked rice and boil until ¾ cooked. Drain well.`,
+      look: "Pinch a grain: soft outside, a small hard white centre.",
+      tip: "" },
+    { title: "Layer and dum",
+      ur: "تہہ لگا کر ہلکی آنچ پر دم دیں",
+      body: "Spread half the rice in the pot, pour the meat over it, then top with the rest of the rice. Cover and cook on low for 5 to 10 minutes. Mix gently before serving.",
+      look: "Steam rising, every grain soft and separate.",
+      timer: 600, timerLabel: "Dum 10 min",
+      tip: "" }
   ]
 };
 
 /* ===================================================================== */
-const state = { serves: 2, spice: "normal", step: 0 };
-const share = () => state.serves / CONFIG.sachetServes;   // share of the recipe
+const state = { serves: 2, spice: "normal", page: 0 };
+const share = () => state.serves / CONFIG.sachetServes;
 
 const NICE = [
-  [1/12, "1/12", "ساشے کا بارہواں حصہ"],
-  [1/6,  "⅙",    "ساشے کا چھٹا حصہ"],
-  [1/4,  "¼",    "چوتھائی ساشے"],
-  [1/3,  "⅓",    "ایک تہائی ساشے"],
-  [1/2,  "½",    "آدھا ساشے"],
-  [2/3,  "⅔",    "دو تہائی ساشے"],
-  [3/4,  "¾",    "تین چوتھائی ساشے"],
-  [1,    "1",    "پورا ساشے"]
+  [1/12, "1/12", "ساشے کا بارہواں حصہ"], [1/6, "⅙", "ساشے کا چھٹا حصہ"], [1/4, "¼", "چوتھائی ساشے"],
+  [1/3, "⅓", "ایک تہائی ساشے"], [1/2, "½", "آدھا ساشے"], [2/3, "⅔", "دو تہائی ساشے"],
+  [3/4, "¾", "تین چوتھائی ساشے"], [1, "1", "پورا ساشے"]
 ];
-
 function masala() {
   let f = share();
   if (state.spice === "mild") f /= 2;
   f = Math.min(1, f);
   const nice = NICE.reduce((b, n) => Math.abs(n[0] - f) < Math.abs(b[0] - f) ? n : b);
-  const grams = Math.max(5, Math.round(CONFIG.sachetGrams * f / 5) * 5);
-  return { frac: f, label: nice[1], urdu: nice[2], grams };
+  return { frac: f, label: nice[1], urdu: nice[2], grams: Math.max(5, Math.round(CONFIG.sachetGrams * f / 5) * 5) };
 }
-
-// "1⅓ cups", "⅔ cup"
 function cups(x) {
   const whole = Math.floor(x + 1e-9), rest = x - whole;
   const fr = [[0, ""], [1/4, "¼"], [1/3, "⅓"], [1/2, "½"], [2/3, "⅔"], [3/4, "¾"], [1, ""]]
     .reduce((b, n) => Math.abs(n[0] - rest) < Math.abs(b[0] - rest) ? n : b);
   const w = whole + (fr[0] === 1 ? 1 : 0);
-  const txt = (w ? String(w) : "") + fr[1];
-  return `${txt || "a little"} cup${x > 1.01 ? "s" : ""}`;
+  return `${(w ? String(w) : "") + fr[1] || "a little"} cup${x > 1.01 ? "s" : ""}`;
 }
 function qty(i) {
   const v = i.qty * share();
   if (i.unit === "g" || i.unit === "ml") return `${Math.round(v / 10) * 10 || 10} ${i.unit}`;
   return `${Math.max(1, Math.round(v))} ${i.unit}`;
 }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-function steps() {
-  const f = share();
-  const litres = Math.max(1, Math.round(3 * f * 2) / 2);
-  const saltTsp = Math.max(1, Math.round(9 * f));            // 3 tbsp = 9 tsp per sachet
-  return [
-    { ingredients: true, ur: "اجزاء" },
-    { en: "Fry the onions in hot oil until golden. Add the tomatoes and fry until the oil separates.",
-      ur: "پیاز سنہری کریں، ٹماٹر ڈال کر تیل الگ ہونے تک بھونیں",
-      look: "Deep golden onions, and oil shining at the edges of the pan" },
-    { en: `Add the meat, garlic, ginger, yogurt, potatoes and your masala. Stir-fry 10 min. Add water (chicken ${cups(2 * f)}, beef or lamb ${cups(4 * f)}), cover and cook on low until tender. Then cook on high until the oil separates.`,
-      ur: "گوشت، مصالحہ اور باقی اجزاء ڈال کر گلنے تک پکائیں",
-      look: "Meat soft when pressed, thick masala with oil on top" },
-    { en: `Separately, boil the soaked rice in ${litres} L of water with ${saltTsp} tsp salt until ¾ cooked. Drain well.`,
-      ur: "چاول نمک والے پانی میں تین چوتھائی ابالیں",
-      look: "Pinch a grain: soft outside, a small hard white centre" },
-    { en: "Spread half the rice, pour over the meat, top with the rest. Cover and cook on low for 5–10 min. Mix before serving.",
-      ur: "تہہ لگا کر ہلکی آنچ پر دم دیں",
-      look: "Steam rising, every grain soft and separate" }
-  ];
-}
-
+/* ---------- The AR layer on the box: a sachet with a cut line ---------- */
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-function lines(ctx, text, maxW) {
-  const out = []; let line = "";
-  for (const w of text.split(" ")) {
-    const t = line ? line + " " + w : w;
-    if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
-  }
-  out.push(line);
-  return out;
-}
-function fitUrdu(ctx, text, maxW, start) {
-  let size = start;
-  do { ctx.font = `500 ${size}px 'Noto Nastaliq Urdu', serif`; size -= 2; }
-  while (ctx.measureText(text).width > maxW && size > 16);
-}
-
-/* Overlay drawn on the box: a sachet with a cut line */
 function drawFill() {
   const c = document.getElementById("fillCanvas");
   const ctx = c.getContext("2d");
-  const W = c.width, H = c.height;
+  const W = c.width, H = c.height, m = masala();
   ctx.clearRect(0, 0, W, H);
-  const m = masala();
-
-  ctx.fillStyle = "rgba(30, 26, 46, 0.45)";
+  ctx.fillStyle = "rgba(34, 26, 20, 0.5)";
   ctx.fillRect(0, 0, W, H);
 
-  const sw = W * 0.38, sh = H * 0.36, sx = (W - sw) / 2, sy = H * 0.05;
-  roundRect(ctx, sx, sy, sw, sh, 18);
-  ctx.fillStyle = "rgba(255, 246, 232, 0.92)";
-  ctx.fill();
-
-  ctx.save();
-  roundRect(ctx, sx, sy, sw, sh, 18);
-  ctx.clip();
+  // sachet
+  const sw = W * 0.40, sh = H * 0.40, sx = (W - sw) / 2, sy = H * 0.06;
+  ctx.fillStyle = "#221A14"; roundRect(ctx, sx + 8, sy + 8, sw, sh, 14); ctx.fill();          // block shadow
+  ctx.fillStyle = "#F3E8CC"; roundRect(ctx, sx, sy, sw, sh, 14); ctx.fill();
+  ctx.save(); roundRect(ctx, sx, sy, sw, sh, 14); ctx.clip();
   const fillH = sh * m.frac;
-  ctx.fillStyle = state.spice === "mild" ? "#7FD1AE" : "#FF6B4A";
+  ctx.fillStyle = state.spice === "mild" ? "#9ABC05" : "#F96015";
   ctx.fillRect(sx, sy + sh - fillH, sw, fillH);
   ctx.restore();
+  ctx.lineWidth = 7; ctx.strokeStyle = "#221A14"; roundRect(ctx, sx, sy, sw, sh, 14); ctx.stroke();
+  // crimped top of the sachet
+  ctx.lineWidth = 4;
+  for (let x = sx + 14; x < sx + sw - 10; x += 14) { ctx.beginPath(); ctx.moveTo(x, sy + 6); ctx.lineTo(x, sy + 22); ctx.stroke(); }
 
+  // cut line
   const ly = sy + sh - fillH;
-  ctx.setLineDash([14, 10]);
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "#1E1A2E";
-  ctx.beginPath(); ctx.moveTo(sx - 28, ly); ctx.lineTo(sx + sw + 28, ly); ctx.stroke();
+  ctx.setLineDash([16, 10]); ctx.lineWidth = 6; ctx.strokeStyle = "#F3E8CC";
+  ctx.beginPath(); ctx.moveTo(sx - 40, ly); ctx.lineTo(sx + sw + 40, ly); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "#FFF6E8";
-  ctx.font = "34px sans-serif";
-  ctx.fillText("✂", sx + sw + 30, ly + 12);
-  roundRect(ctx, sx, sy, sw, sh, 18);
-  ctx.lineWidth = 5; ctx.strokeStyle = "#1E1A2E"; ctx.stroke();
+  ctx.fillStyle = "#F3E8CC"; ctx.font = "40px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("✂", sx + sw + 44, ly + 14);
 
-  roundRect(ctx, 24, H * 0.44, W - 48, H * 0.27, 26);
-  ctx.fillStyle = "rgba(30, 26, 46, 0.92)";
-  ctx.fill();
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#F5B83D";
-  ctx.font = "800 64px 'Baloo 2', Poppins, sans-serif";
-  ctx.fillText("Bas itna!", W / 2, H * 0.515);
-  ctx.fillStyle = "#FFF6E8";
-  ctx.font = "600 32px Poppins, sans-serif";
-  ctx.fillText(`${m.label} sachet · about ${m.grams} g · for ${state.serves}`, W / 2, H * 0.58);
-  ctx.fillStyle = "rgba(255, 246, 232, 0.8)";
+  // "Bas itna!" sticker
+  const bx = 30, by = H * 0.53, bw = W - 60, bh = H * 0.30;
+  ctx.fillStyle = "#221A14"; roundRect(ctx, bx + 9, by + 9, bw, bh, 22); ctx.fill();
+  ctx.fillStyle = "#FFC926"; roundRect(ctx, bx, by, bw, bh, 22); ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = "#221A14"; roundRect(ctx, bx, by, bw, bh, 22); ctx.stroke();
+  ctx.fillStyle = "#221A14"; ctx.textAlign = "center";
+  ctx.font = "64px 'Bowlby One', sans-serif";
+  ctx.fillText("BAS ITNA!", W / 2, by + bh * 0.36);
+  ctx.font = "600 30px Poppins, sans-serif";
+  ctx.fillText(`${m.label} sachet · about ${m.grams} g · for ${state.serves}`, W / 2, by + bh * 0.58);
   ctx.direction = "rtl";
-  fitUrdu(ctx, m.urdu, W - 60, 34);
-  ctx.fillText(m.urdu, W / 2, H * 0.665);
+  let size = 36;
+  do { ctx.font = `${size}px Gulzar, serif`; size -= 2; } while (ctx.measureText(m.urdu).width > bw - 40 && size > 18);
+  ctx.fillText(m.urdu, W / 2, by + bh * 0.86);
   ctx.direction = "ltr";
 
-  refresh("fillPlane");
-}
-
-/* Card that floats beside the box */
-function drawStep() {
-  const c = document.getElementById("stepCanvas");
-  const ctx = c.getContext("2d");
-  const W = c.width, H = c.height;
-  const all = steps();
-  // Layer 0 is the "Bas itna!" cut line; layers 1+ are cards shown on the box face
-  const onFill = state.step === 0;
-  document.getElementById("fillPlane").setAttribute("visible", onFill);
-  document.getElementById("stepPlane").setAttribute("visible", !onFill);
-  updateButtons(all.length);
-  if (onFill) return;
-  const s = all[state.step - 1];
-  ctx.clearRect(0, 0, W, H);
-
-  roundRect(ctx, 10, 10, W - 20, H - 20, 36);
-  ctx.fillStyle = "#FFF6E8";
-  ctx.fill();
-  ctx.lineWidth = 6; ctx.strokeStyle = "#1E1A2E"; ctx.stroke();
-
-  ctx.textAlign = "left";
-  const chip = (text) => {
-    ctx.font = "800 26px 'Baloo 2', Poppins, sans-serif";
-    const w = ctx.measureText(text).width + 36;
-    roundRect(ctx, 40, 44, w, 46, 23);
-    ctx.fillStyle = "#F5B83D"; ctx.fill();
-    ctx.fillStyle = "#1E1A2E";
-    ctx.fillText(text, 58, 76);
-  };
-
-  if (s.ingredients) {
-    chip(`WHAT YOU NEED · FOR ${state.serves}`);
-    let y = 135;
-    for (const i of CONFIG.ingredients) {
-      ctx.fillStyle = "#1E1A2E";
-      ctx.font = "600 30px Poppins, sans-serif";
-      ctx.fillText(i.name, 50, y);
-      ctx.textAlign = "right";
-      ctx.font = "700 30px Poppins, sans-serif";
-      ctx.fillText(qty(i), W - 50, y);
-      ctx.textAlign = "left";
-      y += 48;
-    }
-    const m = masala();
-    roundRect(ctx, 40, y - 30, W - 80, 64, 16);
-    ctx.fillStyle = "#1E1A2E"; ctx.fill();
-    ctx.fillStyle = "#FFF6E8";
-    ctx.font = "700 30px Poppins, sans-serif";
-    ctx.font = "800 32px 'Baloo 2', Poppins, sans-serif";
-    ctx.fillStyle = "#F5B83D";
-    ctx.fillText(`Masala: ${m.label} sachet (~${m.grams} g)`, 62, y + 12);
-  } else {
-    chip(`STEP ${state.step - 1} OF ${all.length - 1} · ${CONFIG.dishName.toUpperCase()}`);
-
-    // shrink long steps until they fit above the Urdu line
-    ctx.fillStyle = "#1E1A2E";
-    let size = 40, ls;
-    do {
-      ctx.font = `600 ${size}px Poppins, sans-serif`;
-      ls = lines(ctx, s.en, W - 100);
-      size -= 2;
-    } while (ls.length * (size + 12) > 270 && size > 22);
-    const lh = size + 14;
-    let y = 135;
-    for (const l of ls) { ctx.fillText(l, 50, y); y += lh; }
-
-    ctx.textAlign = "right";
-    ctx.direction = "rtl";
-    fitUrdu(ctx, s.ur, W - 100, 32);
-    ctx.fillText(s.ur, W - 50, Math.max(y + 22, 400));
-    ctx.direction = "ltr";
-    ctx.textAlign = "left";
-
-    // what it should look like: the part recipes usually leave out
-    roundRect(ctx, 40, H - 200, W - 80, 150, 22);
-    ctx.fillStyle = "#1E1A2E";
-    ctx.fill();
-    ctx.fillStyle = "#F5B83D";
-    ctx.font = "700 24px Poppins, sans-serif";
-    ctx.font = "800 26px 'Baloo 2', Poppins, sans-serif";
-    ctx.fillText("IT SHOULD LOOK LIKE", 70, H - 155);
-    ctx.fillStyle = "#FFF6E8";
-    ctx.font = "500 28px Poppins, sans-serif";
-    let ly = H - 115;
-    for (const l of lines(ctx, s.look, W - 140)) { ctx.fillText(l, 70, ly); ly += 36; }
-  }
-
-  refresh("stepPlane");
-}
-
-function updateButtons(count) {
-  const back = document.getElementById("backBtn"), next = document.getElementById("nextBtn");
-  back.disabled = state.step === 0;
-  next.disabled = state.step === count;
-  next.textContent =
-    state.step === 0 ? "What do I need? ›" :
-    state.step === 1 ? "Start cooking ›" :
-    next.disabled ? "Ho gaya! ✓" : "Next step ›";
-}
-
-function refresh(id) {
-  const el = document.getElementById(id);
-  const mesh = el && el.getObject3D && el.getObject3D("mesh");
+  const mesh = document.getElementById("fillPlane").getObject3D && document.getElementById("fillPlane").getObject3D("mesh");
   if (mesh && mesh.material && mesh.material.map) mesh.material.map.needsUpdate = true;
 }
 
-function setupSeg(id, key, attr, parse) {
-  document.getElementById(id).addEventListener("click", e => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    state[key] = parse(b.dataset[attr]);
-    [...e.currentTarget.children].forEach(x => x.classList.toggle("on", x === b));
-    document.getElementById("mildNote").style.display = state.spice === "mild" ? "block" : "none";
-    drawFill(); drawStep();
-  });
-}
-
-async function init() {
-  document.getElementById("fillPlane").setAttribute("height", CONFIG.boxAspect);
-  document.getElementById("fillCanvas").height = Math.round(512 * CONFIG.boxAspect);
-
-  setupSeg("serves", "serves", "n", Number);
-  setupSeg("spice", "spice", "s", String);
-  document.getElementById("nextBtn").onclick = () => { state.step++; drawStep(); };
-  document.getElementById("backBtn").onclick = () => { state.step--; drawStep(); };
-
-  const v = document.getElementById("videoBtn");
-  if (CONFIG.videoUrl) v.href = CONFIG.videoUrl;
-  else document.getElementById("videoRow").style.display = "none";
-
-  try {
-    await Promise.all([
-      document.fonts.load("700 30px 'Noto Nastaliq Urdu'"),
-      document.fonts.load("700 30px Poppins"),
-      document.fonts.load("800 30px 'Baloo 2'")
-    ]);
-  } catch (e) { /* fall back to system fonts */ }
-
+/* ---------- Settings, shared by the camera sheet and the recipe ---------- */
+function syncControls() {
+  for (const id of ["serves", "serves2"])
+    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", Number(b.dataset.n) === state.serves));
+  for (const id of ["spice", "spice2"])
+    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset.s === state.spice));
+  document.querySelectorAll(".mildNote").forEach(n => n.classList.toggle("hidden", state.spice !== "mild"));
+  document.getElementById("prefsBtn").textContent = `${state.serves} ${state.serves === 1 ? "person" : "people"} · ${state.spice === "mild" ? "Mild" : "Normal"}`;
   drawFill();
-  drawStep();
-
-  const target = document.getElementById("target");
-  const controls = document.getElementById("controls");
-  const lost = document.getElementById("lostNote");
-  target.addEventListener("targetFound", () => {
-    controls.classList.add("show");
-    lost.style.display = "none";
-    drawFill(); drawStep();
+  if (document.getElementById("recipe").classList.contains("show")) renderPage();
+}
+function bindSeg(id, key, parse) {
+  document.getElementById(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state[key] = parse(b.dataset[key === "serves" ? "n" : "s"]);
+    syncControls();
   });
-  target.addEventListener("targetLost", () => { lost.style.display = "block"; });
+}
+bindSeg("serves", "serves", Number); bindSeg("serves2", "serves", Number);
+bindSeg("spice", "spice", String);   bindSeg("spice2", "spice", String);
+document.getElementById("prefsBtn").onclick = () => document.getElementById("prefs").classList.add("show");
+document.getElementById("prefsDone").onclick = () => document.getElementById("prefs").classList.remove("show");
+
+/* ---------- Recipe pages: ingredients, then each step ---------- */
+let timer = null;
+function pages() {
+  return [{ kind: "list" }, ...CONFIG.steps(share()).map(s => ({ kind: "step", ...s })), { kind: "done" }];
+}
+function renderPage() {
+  const all = pages(), p = all[state.page], m = masala();
+  const stepCount = all.length - 2;
+  document.getElementById("progress").innerHTML = all.slice(0, -1).map((_, i) => `<i class="${i <= state.page ? "on" : ""}"></i>`).join("");
+  const el = document.getElementById("page");
+  if (p.kind === "list") {
+    el.innerHTML = `
+      <div class="kicker">${esc(CONFIG.dishName)} · for ${state.serves}</div>
+      <h1 class="title">What you need</h1>
+      <ul class="list">
+        <li class="masala"><div>Shan masala<span>${state.spice === "mild" ? "mild: add a pinch of salt" : "one sachet is for 6 people"}</span></div><strong>${m.label} sachet · ~${m.grams} g</strong></li>
+        ${CONFIG.ingredients.map(i => `<li><div>${esc(i.name)}${i.note ? `<span>${esc(i.note)}</span>` : ""}</div><strong>${qty(i)}</strong></li>`).join("")}
+      </ul>`;
+  } else if (p.kind === "step") {
+    const n = state.page;
+    el.innerHTML = `
+      <div class="kicker">Step ${n} of ${stepCount}</div>
+      <h1 class="title">${esc(p.title)}</h1>
+      <p class="ur-line">${esc(p.ur)}</p>
+      <p class="body">${esc(p.body)}</p>
+      <div class="look"><b>It should look like</b><p>${esc(p.look)}</p></div>
+      ${p.tip ? `<div class="tip"><b>Ammi's tip</b>${esc(p.tip)}</div>` : ""}
+      ${p.timer ? `<div class="timer"><span class="clock" id="clock">${fmt(timer && timer.page === n ? timer.left : p.timer)}</span>
+        <button class="btn sun" id="timerBtn">${timer && timer.page === n ? "Stop" : esc(p.timerLabel)}</button></div>` : ""}`;
+    if (p.timer) document.getElementById("timerBtn").onclick = () => toggleTimer(n, p.timer);
+  } else {
+    el.innerHTML = `
+      <div class="kicker">${esc(CONFIG.dishName)}</div>
+      <h1 class="title">Khana tayyar hai.</h1>
+      <p class="body">Mix gently and serve. Raita on the side if you have it.</p>
+      <p class="body" style="font-size:15px;opacity:.75">More recipes for your Shan boxes are coming.</p>`;
+  }
+  el.scrollTop = 0;
+  const back = document.getElementById("backBtn"), next = document.getElementById("nextBtn");
+  back.disabled = state.page === 0;
+  next.textContent = state.page === 0 ? "Start cooking ›" : p.kind === "done" ? "Start again" : state.page === stepCount ? "Ho gaya ›" : "Next ›";
+}
+document.getElementById("backBtn").onclick = () => { if (state.page > 0) { state.page--; renderPage(); } };
+document.getElementById("nextBtn").onclick = () => {
+  const last = pages().length - 1;
+  state.page = state.page >= last ? 0 : state.page + 1;
+  renderPage();
+};
+
+function fmt(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function beep() {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .35, .7].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+      g.gain.setValueAtTime(.25, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .3); o.start(a.currentTime + t); o.stop(a.currentTime + t + .3); });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+}
+function toggleTimer(page, secs) {
+  if (timer) { clearInterval(timer.id); const was = timer.page; timer = null; if (was === page) { renderPage(); return; } }
+  timer = { page, left: secs };
+  timer.id = setInterval(() => {
+    timer.left--;
+    const clock = document.getElementById("clock");
+    if (clock && state.page === page) clock.textContent = fmt(timer.left);
+    if (timer.left <= 0) { clearInterval(timer.id); timer = null; beep(); if (state.page === page) renderPage(); }
+  }, 1000);
+  renderPage();
 }
 
+/* Keep the screen on while cooking, where the browser allows it */
+let wakeLock = null;
+async function keepAwake() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && document.getElementById("recipe").classList.contains("show")) keepAwake(); });
+
+/* ---------- Moving between camera and recipe ---------- */
+const sceneEl = document.querySelector("a-scene");
+const arSystem = () => sceneEl.systems && sceneEl.systems["mindar-image-system"];
+let arRunning = false, arPaused = false;
+
+function openRecipe() {
+  document.getElementById("camError").style.display = "none";
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("recipe").classList.add("show");
+  if (arRunning && !arPaused) { try { arSystem().pause(); arPaused = true; } catch (e) {} }
+  state.page = 0; syncControls(); renderPage(); keepAwake();
+}
+document.getElementById("openRecipe").onclick = openRecipe;
+document.getElementById("skipBtn").onclick = openRecipe;
+document.getElementById("remeasure").onclick = () => {
+  document.getElementById("recipe").classList.remove("show");
+  if (arRunning && arPaused) { try { arSystem().unpause(); arPaused = false; } catch (e) {} }
+  else if (!arRunning) { document.getElementById("startScreen").classList.remove("hidden"); }
+};
 
 /* ---------- Starting the camera ----------
-   Wired up immediately (not after the scene loads), so the button always responds.
-   Each stage is written under the button, so a failure on a phone is visible. */
-const sceneEl = document.querySelector("a-scene");
+   Wired up immediately so the button always responds; each stage is written under the button. */
 const startBtn = document.getElementById("startBtn");
-const startSub = document.getElementById("startSub");
-const startScreen = document.getElementById("startScreen");
-const say = (msg) => { startSub.textContent = msg; };
-let started = false;
-
+const say = msg => { document.getElementById("startSub").textContent = msg; };
 let waited = 0;
 function startAR() {
-  const sys = sceneEl.systems && sceneEl.systems["mindar-image-system"];
+  const sys = arSystem();
   if (!sys) {
-    // Check again every half second rather than relying on an event that may already have fired
     waited += 0.5;
     const engine = window.AFRAME ? "ok" : "missing";
     const ar = window.AFRAME && AFRAME.systems && AFRAME.systems["mindar-image-system"] ? "ok" : "missing";
@@ -578,42 +618,41 @@ function startAR() {
     return;
   }
   say("Asking for the camera. Tap Allow.");
-  try { sys.start(); } catch (e) { say("Couldn't start: " + e.message); return; }
-
-  // Show the camera as soon as it plays, even if tracking is still warming up
+  try { sys.start(); arRunning = true; } catch (e) { say("Couldn't start: " + e.message); return; }
   const waitForVideo = setInterval(() => {
     const v = document.querySelector("video");
-    if (v && v.readyState >= 2) {
-      clearInterval(waitForVideo);
-      startScreen.style.display = "none";
-      document.getElementById("lostNote").textContent = "Getting ready…";
-      document.getElementById("lostNote").style.display = "block";
-    }
+    if (v && v.readyState >= 2) { clearInterval(waitForVideo); document.getElementById("startScreen").classList.add("hidden"); }
   }, 300);
-  setTimeout(() => { if (!document.querySelector("video") || document.querySelector("video").readyState < 2) say("Still waiting for the camera. Did a permission box appear?"); }, 8000);
+  setTimeout(() => { const v = document.querySelector("video"); if (!v || v.readyState < 2) say("Still waiting for the camera. Did a permission box appear?"); }, 8000);
 }
-
+let started = false;
 startBtn.addEventListener("click", () => {
   if (started) return;
-  started = true;
-  startBtn.disabled = true;
-  startBtn.textContent = "Starting…";
+  started = true; startBtn.disabled = true; startBtn.textContent = "Starting…";
   startAR();
 });
 
-sceneEl.addEventListener("arReady", () => {
-  startScreen.style.display = "none";
-  document.getElementById("lostNote").style.display = "none";
-  document.getElementById("lostNote").textContent = "Arre, where did the box go?";
-});
+sceneEl.addEventListener("arReady", () => document.getElementById("startScreen").classList.add("hidden"));
 sceneEl.addEventListener("arError", () => {
-  startScreen.style.display = "none";
+  document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("camError").style.display = "flex";
 });
-window.addEventListener("error", (e) => say("Error: " + (e.message || "unknown")));
-window.addEventListener("unhandledrejection", (e) => say("Error: " + ((e.reason && e.reason.message) || e.reason)));
+window.addEventListener("error", e => say("Error: " + (e.message || "unknown")));
+window.addEventListener("unhandledrejection", e => say("Error: " + ((e.reason && e.reason.message) || e.reason)));
 
+function init() {
+  const target = document.getElementById("target");
+  const controls = document.getElementById("controls");
+  const lost = document.getElementById("lostNote");
+  target.addEventListener("targetFound", () => { controls.classList.add("show"); lost.style.display = "none"; drawFill(); });
+  target.addEventListener("targetLost", () => { if (controls.classList.contains("show")) lost.style.display = "block"; });
+}
 if (sceneEl.hasLoaded) init(); else sceneEl.addEventListener("loaded", init);
+
+// Draw once the brand fonts are ready, so the canvas doesn't fall back to system fonts
+Promise.all(["64px 'Bowlby One'", "36px Gulzar", "600 30px Poppins"].map(f => document.fonts.load(f).catch(() => {})))
+  .then(() => { syncControls(); });
+syncControls();
 </script>
 </body>
 </html>
