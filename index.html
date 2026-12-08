@@ -205,6 +205,37 @@
     #recipe footer .btn { flex: 1; padding: 0 10px; font-size: 16px; white-space: nowrap; }
     #recipe footer .btn.ghost { flex: .7; }
 
+    /* Compare with Ammi: your pot on top, her photo of the same stage below */
+    .compare-btn { width: 100%; margin: 0 0 16px; background: var(--paper); }
+    #compare {
+      position: fixed; inset: 0; z-index: 35; background: var(--ink); display: none;
+      grid-template-rows: 1fr 1fr; gap: 3px;
+    }
+    #compare.show { display: grid; }
+    #compare .half { position: relative; overflow: hidden; background: var(--ink); }
+    #compare video, #compare img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #compare .tag {
+      position: absolute; left: 12px; top: 12px; z-index: 2; background: var(--sun); border: 2.5px solid var(--ink);
+      border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); padding: 4px 10px; font: 400 14px "Bowlby One", sans-serif; text-transform: uppercase;
+    }
+    #compare .half:first-child .tag { top: calc(12px + env(safe-area-inset-top)); background: var(--cream); }
+    #compare .close {
+      position: absolute; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 3; min-height: 44px; padding: 0 16px; font-size: 15px;
+    }
+    #compare .placeholder {
+      position: absolute; inset: 14px; border: 3px dashed var(--cream); border-radius: 18px; color: var(--cream);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; gap: 8px;
+    }
+    #compare .placeholder b { font: 400 22px "Anton", sans-serif; text-transform: uppercase; color: var(--sun); }
+    #compare .placeholder p { margin: 0; font-size: 15px; line-height: 1.45; max-width: 300px; }
+    #compare .verdict {
+      position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 2;
+      background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow);
+      padding: 10px 14px; font-size: 14px; line-height: 1.4;
+    }
+    #compare .verdict b { font: 400 14px "Anton", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--carrot); display: block; }
+    #compare .camnote { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--cream); text-align: center; padding: 24px; font-size: 14px; }
+
     /* Settings sheet inside the recipe */
     #prefs {
       position: fixed; inset: 0; z-index: 25; background: rgba(34,26,20,.55); display: none; align-items: flex-end;
@@ -290,6 +321,18 @@
     </footer>
   </div>
 
+  <div id="compare">
+    <div class="half">
+      <video id="compareVideo" autoplay muted playsinline></video>
+      <div class="camnote" id="compareNote">Starting the camera…</div>
+      <span class="tag">Your pot</span>
+      <button class="btn sun close" id="compareClose">Done ✓</button>
+    </div>
+    <div class="half" id="compareRef">
+      <span class="tag">Ammi's</span>
+    </div>
+  </div>
+
   <div id="prefs">
     <div class="panel">
       <div class="seg-row">
@@ -355,6 +398,9 @@ const CONFIG = {
   sachetServes: 6,           // 12 servings per box of 2 sachets → 6 per sachet
   sachetGrams: 60,
   dishName: "Bombay Biryani",
+  // A biryani video to watch. Food Fusion's is a different (Khatri-style) recipe, so it's offered as "watch one being made".
+  videoUrl: "https://www.youtube.com/watch?v=Z3sKGpKxh0w",
+  videoLabel: "Watch a biryani being made (Food Fusion)",
 
   // Per ONE sachet, from the back of the box
   ingredients: [
@@ -375,22 +421,26 @@ const CONFIG = {
       ur: "پیاز سنہری کریں، پھر ٹماٹر ڈال کر بھونیں",
       body: "Heat the oil and fry the onions until golden. Add the tomatoes and keep frying until the oil separates.",
       look: "Deep golden onions, and oil shining at the edges of the pan.",
+      ref: "refs/step1.jpg",
       tip: "" },
     { title: "Meat and masala",
       ur: "گوشت اور مصالحہ ڈال کر گلنے تک پکائیں",
       body: `Add the meat, garlic, ginger, yogurt, potatoes and your masala. Stir-fry for 10 minutes. Add water (chicken ${cups(2 * f)}, beef or lamb ${cups(4 * f)}), cover and cook on low until the meat is tender. Then turn the heat up and stir until the oil separates.`,
       look: "Meat soft when pressed, a thick masala, oil sitting on top.",
+      ref: "refs/step2.jpg",
       timer: 600, timerLabel: "Stir-fry 10 min",
       tip: "" },
     { title: "Boil the rice",
       ur: "چاول نمک والے پانی میں تین چوتھائی ابالیں",
       body: `In a separate pot, boil ${Math.max(1, Math.round(3 * f * 2) / 2)} L of water with ${Math.max(1, Math.round(9 * f))} tsp salt. Add the soaked rice and boil until ¾ cooked. Drain well.`,
       look: "Pinch a grain: soft outside, a small hard white centre.",
+      ref: "refs/step3.jpg",
       tip: "" },
     { title: "Layer and dum",
       ur: "تہہ لگا کر ہلکی آنچ پر دم دیں",
       body: "Spread half the rice in the pot, pour the meat over it, then top with the rest of the rice. Cover and cook on low for 5 to 10 minutes. Mix gently before serving.",
       look: "Steam rising, every grain soft and separate.",
+      ref: "refs/step4.jpg",
       timer: 600, timerLabel: "Dum 10 min",
       tip: "" }
   ]
@@ -524,7 +574,8 @@ function renderPage() {
       <ul class="list">
         <li class="masala"><div>Shan masala<span>${state.spice === "mild" ? "mild: add a pinch of salt" : "one sachet is for 6 people"}</span></div><strong>${m.label} sachet · ~${m.grams} g</strong></li>
         ${CONFIG.ingredients.map(i => `<li><div>${esc(i.name)}${i.note ? `<span>${esc(i.note)}</span>` : ""}</div><strong>${qty(i)}</strong></li>`).join("")}
-      </ul>`;
+      </ul>
+      ${CONFIG.videoUrl ? `<a class="link" style="display:block;text-align:center" href="${esc(CONFIG.videoUrl)}" target="_blank" rel="noopener">▶ ${esc(CONFIG.videoLabel)}</a>` : ""}`;
   } else if (p.kind === "step") {
     const n = state.page;
     el.innerHTML = `
@@ -533,16 +584,19 @@ function renderPage() {
       <p class="ur-line">${esc(p.ur)}</p>
       <p class="body">${esc(p.body)}</p>
       <div class="look"><b>It should look like</b><p>${esc(p.look)}</p></div>
+      ${p.ref ? `<button class="btn compare-btn" id="compareBtn">📷 Compare with Ammi</button>` : ""}
       ${p.tip ? `<div class="tip"><b>Ammi's tip</b>${esc(p.tip)}</div>` : ""}
       ${p.timer ? `<div class="timer"><span class="clock" id="clock">${fmt(timer && timer.page === n ? timer.left : p.timer)}</span>
         <button class="btn sun" id="timerBtn">${timer && timer.page === n ? "Stop" : esc(p.timerLabel)}</button></div>` : ""}`;
     if (p.timer) document.getElementById("timerBtn").onclick = () => toggleTimer(n, p.timer);
+    if (p.ref) document.getElementById("compareBtn").onclick = () => openCompare(p);
   } else {
     el.innerHTML = `
       <div class="kicker">${esc(CONFIG.dishName)}</div>
       <h1 class="title">Khana tayyar hai.</h1>
       <p class="body">Mix gently and serve. Raita on the side if you have it.</p>
-      <p class="body" style="font-size:15px;opacity:.75">More recipes for your Shan boxes are coming.</p>`;
+      <p class="body" style="font-size:15px;opacity:.75">More recipes for your Shan boxes are coming.</p>
+      ${CONFIG.videoUrl ? `<a class="btn ghost" style="width:100%;text-decoration:none" href="${esc(CONFIG.videoUrl)}" target="_blank" rel="noopener">▶ ${esc(CONFIG.videoLabel)}</a>` : ""}`;
   }
   el.scrollTop = 0;
   const back = document.getElementById("backBtn"), next = document.getElementById("nextBtn");
@@ -576,6 +630,50 @@ function toggleTimer(page, secs) {
   }, 1000);
   renderPage();
 }
+
+/* ---------- Compare with Ammi ----------
+   Reuses the AR camera if it's already on (a second camera request can fail on iPhone),
+   otherwise asks for the back camera. Ammi's photo of the stage goes below. */
+let compareStream = null, ownStream = false;
+async function openCompare(step) {
+  const box = document.getElementById("compare");
+  const video = document.getElementById("compareVideo");
+  const note = document.getElementById("compareNote");
+  const ref = document.getElementById("compareRef");
+  ref.querySelectorAll("img, .placeholder, .verdict").forEach(e => e.remove());
+
+  const img = new Image();
+  img.alt = "Ammi's pot at this stage";
+  img.onload = () => ref.prepend(img);
+  img.onerror = () => ref.insertAdjacentHTML("afterbegin",
+    `<div class="placeholder"><b>Ammi's photo goes here</b><p>Her pot at this exact stage, coming soon.</p></div>`);
+  img.src = step.ref;
+  ref.insertAdjacentHTML("beforeend", `<div class="verdict"><b>Is yours like hers?</b>${esc(step.look)}</div>`);
+
+  box.classList.add("show");
+  note.style.display = "flex"; note.textContent = "Starting the camera…";
+  const arVideo = [...document.querySelectorAll("video")].find(v => v !== video && v.srcObject);
+  try {
+    if (arVideo && arVideo.srcObject.getVideoTracks().some(t => t.readyState === "live")) {
+      compareStream = arVideo.srcObject; ownStream = false;
+    } else {
+      compareStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment" } });
+      ownStream = true;
+    }
+    video.srcObject = compareStream;
+    await video.play().catch(() => {});
+    note.style.display = "none";
+  } catch (e) {
+    note.textContent = "Couldn't open the camera. Allow camera access for this site, then try again.";
+  }
+}
+document.getElementById("compareClose").onclick = () => {
+  document.getElementById("compare").classList.remove("show");
+  const video = document.getElementById("compareVideo");
+  video.srcObject = null;
+  if (ownStream && compareStream) compareStream.getTracks().forEach(t => t.stop());
+  compareStream = null; ownStream = false;
+};
 
 /* Keep the screen on while cooking, where the browser allows it */
 let wakeLock = null;

@@ -38,7 +38,10 @@ The phone camera only works over HTTPS, so open it from a hosted link, not from 
 3. Open the recipe. The camera pauses and the recipe stays on screen, so the box can go down.
    Ingredients scale to your choice, each step has "It should look like" and timers, and the screen stays awake.
 4. "↺ Box" brings the camera back to measure again. "No box? See the recipe" skips the camera.
-5. Ammi's tips: fill the `tip` field of each step in `index.html`. Empty tips don't show.
+5. Compare with Ammi: on each step, the camera shows your pot on top and Ammi's photo of the same stage below.
+   Add her photos to `refs/` as step1.jpg to step4.jpg (see refs/README.md). Until then a placeholder shows.
+6. Ammi's tips: fill the `tip` field of each step in `index.html`. Empty tips don't show.
+7. The "Watch a biryani being made" link goes to a Food Fusion video. It's a different (Khatri-style) recipe, so it's offered as a video to watch, not as this recipe.
 
 ## For the portfolio
 Unofficial student concept, not affiliated with Shan Foods. The app shows this label on screen.
