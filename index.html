@@ -36,7 +36,7 @@
 
     /* Top bar with the logo, always visible */
     #topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 12;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 16;
       display: flex; align-items: center; justify-content: space-between;
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       background: linear-gradient(to bottom, rgba(30,26,46,.85), rgba(30,26,46,0));
@@ -65,7 +65,35 @@
       font: 700 20px "Baloo 2", sans-serif; line-height: 1.15; box-shadow: 0 6px 20px rgba(0,0,0,.3);
     }
     #scanHint .sub { margin: 0; font-size: 14px; opacity: .9; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-    #scanHint.hidden { display: none; }  /* MindAR adds .hidden once the box is found */
+    #scanHint.hidden { display: none; }
+    .a-enter-vr, .a-enter-ar, .a-orientation-modal { display: none !important; }
+    #startScreen {
+      position: fixed; inset: 0; z-index: 15; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; padding: 28px; text-align: center; color: var(--cream); background: var(--ink);
+    }
+    #startScreen .say {
+      background: var(--cream); color: var(--ink); border-radius: 18px 18px 18px 4px; padding: 10px 16px;
+      font: 800 24px "Baloo 2", sans-serif; line-height: 1.15;
+    }
+    #startScreen .sub { margin: 0; font-size: 15px; line-height: 1.45; max-width: 300px; opacity: .9; }
+    #startScreen .small { font-size: 12px; opacity: .65; }
+    #startBtn {
+      pointer-events: auto; border: 0; border-radius: 999px; background: var(--haldi); color: var(--ink);
+      font: 800 20px "Baloo 2", sans-serif; padding: 12px 34px; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    }
+    #startBtn:disabled { opacity: .7; }
+    #camError {
+      position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(30,26,46,.85);
+    }
+    #camError .card { background: var(--cream); border-radius: 22px; padding: 20px 20px 18px; max-width: 380px; font-size: 14px; line-height: 1.45; }
+    #camError h2 { margin: 0 0 6px; font-size: 26px; }
+    #camError p { margin: 0 0 10px; }
+    #camError .small { font-size: 12px; opacity: .75; }
+    #camError button {
+      width: 100%; min-height: 46px; border: 0; border-radius: 999px; background: var(--haldi);
+      font: 800 18px "Baloo 2", sans-serif; color: var(--ink);
+    }  /* MindAR adds .hidden once the box is found */
     @keyframes pulse { 50% { opacity: .35; transform: scale(.97); } }
 
     /* Bottom sheet */
@@ -129,7 +157,26 @@
   <div id="scanHint">
     <div class="say">Show me the masala box, beta!</div>
     <div class="frame"></div>
-    <p class="sub">Point your camera at the front of the box</p>
+    <p class="sub" id="scanSub">Point your camera at the front of the box</p>
+  </div>
+
+  <div id="startScreen">
+    <div class="say">Kitna masala? Let's find out.</div>
+    <p class="sub">Point your phone at a Shan Bombay Biryani box and I'll show you exactly how much to use.</p>
+    <button id="startBtn">Start camera</button>
+    <p class="sub small" id="startSub">Your phone will ask to use the camera. Tap Allow.</p>
+  </div>
+
+  <div id="camError">
+    <div class="card">
+      <h2 class="brand">Arre, no camera!</h2>
+      <p>Your browser didn't let the page use the camera. To fix it:</p>
+      <p><b>iPhone (Safari):</b> tap <b>aA</b> in the address bar → <b>Website Settings</b> → <b>Camera</b> → <b>Allow</b>.<br>
+         If that's not there: <b>Settings</b> → <b>Apps</b> → <b>Safari</b> → <b>Camera</b> → <b>Ask</b>.</p>
+      <p><b>Android (Chrome):</b> tap the icon left of the address → <b>Permissions</b> → <b>Camera</b> → <b>Allow</b>.</p>
+      <p class="small">Opened from WhatsApp or Instagram? Open the link in Safari or Chrome instead.</p>
+      <button onclick="location.reload()">Try again</button>
+    </div>
   </div>
 
   <div id="lostNote">Arre, where did the box go?</div>
@@ -166,7 +213,7 @@
   </div>
 
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: #scanHint; uiLoading: no; filterMinCF: 0.0001; filterBeta: 0.001"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; uiScanning: #scanHint; uiLoading: no; filterMinCF: 0.0001; filterBeta: 0.001"
     color-space="sRGB"
     renderer="colorManagement: true; physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
@@ -494,6 +541,22 @@ async function init() {
 
   drawFill();
   drawStep();
+
+  const scene = document.querySelector("a-scene");
+  const startBtn = document.getElementById("startBtn");
+  const scanSub = document.getElementById("scanSub");
+  const startScreen = document.getElementById("startScreen");
+  startBtn.onclick = () => {
+    startBtn.disabled = true;
+    startBtn.textContent = "Starting…";
+    document.getElementById("startSub").textContent = "Tap Allow if your phone asks.";
+    scene.systems["mindar-image-system"].start();
+  };
+  scene.addEventListener("arReady", () => { startScreen.style.display = "none"; });
+  scene.addEventListener("arError", () => {
+    startScreen.style.display = "none";
+    document.getElementById("camError").style.display = "flex";
+  });
 
   const target = document.getElementById("target");
   const controls = document.getElementById("controls");
