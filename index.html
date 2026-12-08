@@ -542,22 +542,6 @@ async function init() {
   drawFill();
   drawStep();
 
-  const scene = document.querySelector("a-scene");
-  const startBtn = document.getElementById("startBtn");
-  const scanSub = document.getElementById("scanSub");
-  const startScreen = document.getElementById("startScreen");
-  startBtn.onclick = () => {
-    startBtn.disabled = true;
-    startBtn.textContent = "Starting…";
-    document.getElementById("startSub").textContent = "Tap Allow if your phone asks.";
-    scene.systems["mindar-image-system"].start();
-  };
-  scene.addEventListener("arReady", () => { startScreen.style.display = "none"; });
-  scene.addEventListener("arError", () => {
-    startScreen.style.display = "none";
-    document.getElementById("camError").style.display = "flex";
-  });
-
   const target = document.getElementById("target");
   const controls = document.getElementById("controls");
   const lost = document.getElementById("lostNote");
@@ -569,7 +553,57 @@ async function init() {
   target.addEventListener("targetLost", () => { lost.style.display = "block"; });
 }
 
-document.querySelector("a-scene").addEventListener("loaded", init);
+
+/* ---------- Starting the camera ----------
+   Wired up immediately (not after the scene loads), so the button always responds.
+   Each stage is written under the button, so a failure on a phone is visible. */
+const sceneEl = document.querySelector("a-scene");
+const startBtn = document.getElementById("startBtn");
+const startSub = document.getElementById("startSub");
+const startScreen = document.getElementById("startScreen");
+const say = (msg) => { startSub.textContent = msg; };
+let started = false;
+
+function startAR() {
+  const sys = sceneEl.systems && sceneEl.systems["mindar-image-system"];
+  if (!sys) { say("Still loading the AR engine…"); sceneEl.addEventListener("loaded", startAR, { once: true }); return; }
+  say("Asking for the camera. Tap Allow.");
+  try { sys.start(); } catch (e) { say("Couldn't start: " + e.message); return; }
+
+  // Show the camera as soon as it plays, even if tracking is still warming up
+  const waitForVideo = setInterval(() => {
+    const v = document.querySelector("video");
+    if (v && v.readyState >= 2) {
+      clearInterval(waitForVideo);
+      startScreen.style.display = "none";
+      document.getElementById("lostNote").textContent = "Getting ready…";
+      document.getElementById("lostNote").style.display = "block";
+    }
+  }, 300);
+  setTimeout(() => { if (!document.querySelector("video") || document.querySelector("video").readyState < 2) say("Still waiting for the camera. Did a permission box appear?"); }, 8000);
+}
+
+startBtn.addEventListener("click", () => {
+  if (started) return;
+  started = true;
+  startBtn.disabled = true;
+  startBtn.textContent = "Starting…";
+  startAR();
+});
+
+sceneEl.addEventListener("arReady", () => {
+  startScreen.style.display = "none";
+  document.getElementById("lostNote").style.display = "none";
+  document.getElementById("lostNote").textContent = "Arre, where did the box go?";
+});
+sceneEl.addEventListener("arError", () => {
+  startScreen.style.display = "none";
+  document.getElementById("camError").style.display = "flex";
+});
+window.addEventListener("error", (e) => say("Error: " + (e.message || "unknown")));
+window.addEventListener("unhandledrejection", (e) => say("Error: " + ((e.reason && e.reason.message) || e.reason)));
+
+if (sceneEl.hasLoaded) init(); else sceneEl.addEventListener("loaded", init);
 </script>
 </body>
 </html>
