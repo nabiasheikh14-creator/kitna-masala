@@ -593,6 +593,13 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
               ]}
             />
             <p className="mt-3 text-[13px] text-muted-foreground">Scaled from the box: one sachet feeds {RECIPE.sachetServes}.</p>
+            <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="mt-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-card px-4 py-3 hover:bg-accent">
+              <span>
+                <span className="flex items-center gap-2 text-[15px] font-semibold"><Play className="size-4" /> {RECIPE.videoLabel}</span>
+                <span className="mt-0.5 block text-[13px] text-muted-foreground">A one-minute short by {RECIPE.videoCredit}</span>
+              </span>
+              <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
+            </a>
           </>
         ) : step ? (
           <>
@@ -615,7 +622,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
                 <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
                   {RECIPE.videoLabel} <ExternalLink className="size-3.5" />
                 </a>
-                <p className="mt-1 text-[13px] text-muted-foreground">A different style of biryani, but useful for seeing the layering.</p>
+                <p className="mt-1 text-[13px] text-muted-foreground">Shan Bombay Biryani, start to finish, by {RECIPE.videoCredit}.</p>
               </div>
             ) : null}
           </>

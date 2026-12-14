@@ -15,8 +15,9 @@ export const RECIPE = {
   sachetServes: 6,
   sachetGrams: 60,
   boxAspect: 6.3 / 4.4, // box front: 6.3 in tall, 4.4 in wide
-  videoUrl: "https://www.youtube.com/watch?v=Z3sKGpKxh0w",
-  videoLabel: "Watch a biryani being made (Food Fusion)",
+  videoUrl: "https://www.youtube.com/shorts/Im_DavKuvps",
+  videoLabel: "Watch this box being cooked",
+  videoCredit: "Sweety's Home Cooking on YouTube",
   ingredients: [
     { name: "Meat on bones", qty: 1000, unit: "g", note: "Small pieces" },
     { name: "Basmati rice", qty: 750, unit: "g", note: "Washed and soaked" },
