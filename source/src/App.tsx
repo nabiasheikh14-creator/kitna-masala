@@ -314,14 +314,14 @@ function AmmiSection() {
             The box tells you what. Ammi tells you when.
           </h2>
           <p className="mt-5 text-[17px] leading-7 opacity-80">
-            "Fry until the oil separates" means nothing the first time. Every step says what the pot should look like. Compare with Ammi puts your camera next to a photo of her pot at the same moment, so you can see if you're there yet.
+            "Fry until the oil separates" means nothing the first time. Every step says what the pot should look like, and Compare puts your camera next to the same moment from a real kitchen, looping, so you can see if you're there yet.
           </p>
-          <p className="mt-4 text-[15px] leading-6 opacity-60">Her photos and tips are being added, one dish at a time.</p>
+          <p className="mt-4 text-[15px] leading-6 opacity-60">For now the moments come from a home cook's video of this box. Ammi's own photos and tips are being added.</p>
           <Button variant="secondary" size="lg" className="mt-8" onClick={() => go("recipe/1")}>Try a step <ArrowRight /></Button>
         </Reveal>
         <Reveal delay={100}>
           <div className="grid grid-cols-2 gap-3">
-            {["Your pot", "Ammi's pot"].map((t, i) => (
+            {["Your pot", "Same step"].map((t, i) => (
               <div key={t} className="relative aspect-[3/4] overflow-hidden rounded-lg border border-primary-foreground/15">
                 {i === 0
                   ? <div className="flex h-full w-full items-center justify-center bg-black/30"><div className="km-frame aspect-square w-1/2" /></div>
@@ -493,10 +493,93 @@ function StepTimer({ seconds, label }: { seconds: number; label: string }) {
   );
 }
 
-function Compare({ look, refSrc, onClose }: { look: string; refSrc: string; onClose: () => void }) {
+/* The YouTube player, loaded once, only when Compare opens. */
+let ytReady: Promise<any> | null = null;
+function loadYouTube(): Promise<any> {
+  const w = window as any;
+  if (w.YT?.Player) return Promise.resolve(w.YT);
+  if (!ytReady) {
+    ytReady = new Promise((res, rej) => {
+      w.onYouTubeIframeAPIReady = () => res(w.YT);
+      const el = document.createElement("script");
+      el.src = "https://www.youtube.com/iframe_api";
+      el.onerror = () => { ytReady = null; rej(new Error("YouTube didn't load")); };
+      document.head.appendChild(el);
+    });
+  }
+  return ytReady;
+}
+
+/** One stage of the video, muted and looping, cropped to fill its panel. */
+function VideoLoop({ clip }: { clip: [number, number] }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const slot = React.useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = React.useState(false);
+  const [size, setSize] = React.useState({ w: 0, h: 0 });
+
+  // Fill the panel like object-fit: cover, for a 9:16 short
+  React.useEffect(() => {
+    const el = box.current!;
+    const fit = () => {
+      const k = Math.max(el.clientWidth / 9, el.clientHeight / 16);
+      setSize({ w: Math.ceil(9 * k), h: Math.ceil(16 * k) });
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  React.useEffect(() => {
+    let player: any, poll: any, gone = false;
+    const [a, b] = clip;
+    loadYouTube().then((YT) => {
+      if (gone || !slot.current) return;
+      player = new YT.Player(slot.current, {
+        host: "https://www.youtube-nocookie.com",
+        videoId: RECIPE.videoId,
+        width: "100%", height: "100%",
+        playerVars: { start: Math.floor(a), autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, disablekb: 1, iv_load_policy: 3, fs: 0 },
+        events: {
+          onReady: (e: any) => { e.target.mute(); e.target.seekTo(a, true); e.target.playVideo(); },
+          onStateChange: (e: any) => { if (e.data === YT.PlayerState.ENDED) { e.target.seekTo(a, true); e.target.playVideo(); } },
+          onError: () => setFailed(true),
+        },
+      });
+      // Loop just this stage
+      poll = setInterval(() => {
+        const t = player?.getCurrentTime?.();
+        if (typeof t === "number" && t > 0 && (t >= b || t < a - 0.5)) player.seekTo(a, true);
+      }, 200);
+    }).catch(() => setFailed(true));
+    return () => { gone = true; clearInterval(poll); try { player?.destroy?.(); } catch { /* gone */ } };
+  }, [clip[0], clip[1]]);
+
+  return (
+    <div ref={box} className="absolute inset-0 overflow-hidden bg-black">
+      {failed ? (
+        <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm opacity-80">The video didn't load. Check your connection, or open it on YouTube.</p>
+      ) : (
+        <div className="km-yt pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: size.w, height: size.h }}>
+          <div ref={slot} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string; clip: [number, number]; onClose: () => void }) {
   const video = React.useRef<HTMLVideoElement>(null);
   const [err, setErr] = React.useState("");
-  const [noRef, setNoRef] = React.useState(false);
+  // Ammi's own photo of this stage, once she adds it. Until then, the video.
+  const [hasAmmi, setHasAmmi] = React.useState(false);
+  const [source, setSource] = React.useState<"video" | "ammi">("video");
+  React.useEffect(() => {
+    const img = new Image();
+    img.onload = () => { setHasAmmi(true); setSource("ammi"); };
+    img.src = refSrc;
+  }, [refSrc]);
+
   React.useEffect(() => {
     let stream: MediaStream | null = null, dead = false;
     stopAr(); // the scanner never holds the camera while we do
@@ -516,25 +599,36 @@ function Compare({ look, refSrc, onClose }: { look: string; refSrc: string; onCl
     return () => { dead = true; stream?.getTracks().forEach((t) => t.stop()); removeEventListener("keydown", esc); };
   }, []);
 
+  const tag = "absolute left-3 top-3 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]";
   return (
-    <div role="dialog" aria-modal aria-label="Compare with Ammi" className="fixed inset-0 z-50 flex flex-col bg-foreground text-background">
+    <div role="dialog" aria-modal aria-label="Compare your pot" className="fixed inset-0 z-50 flex flex-col bg-foreground text-background">
       <div className="flex items-center justify-between p-4">
-        <p className="text-[15px] font-bold">Compare with Ammi</p>
+        <p className="text-[15px] font-bold">Compare your pot</p>
         <Button variant="secondary" size="icon" className="rounded-full" aria-label="Close" onClick={onClose}><X /></Button>
       </div>
       <div className="grid flex-1 grid-rows-2 gap-2 px-2 md:grid-cols-2 md:grid-rows-1">
         <div className="relative overflow-hidden rounded-lg bg-black">
           <video ref={video} playsInline muted autoPlay className="h-full w-full object-cover" />
           {err ? <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm">{err}</p> : null}
-          <span className="absolute left-3 top-3 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]">Your pot</span>
+          <span className={tag}>Your pot</span>
         </div>
-        <div className="relative overflow-hidden rounded-lg bg-background/10">
-          {noRef ? (
-            <div className="km-weave flex h-full w-full items-center justify-center p-6 text-center">
-              <p className="max-w-[24ch] text-sm opacity-80">Ammi's photo of this step is on its way. Until then, go by what to look for below.</p>
+        <div className="relative overflow-hidden rounded-lg bg-black">
+          {source === "ammi"
+            ? <img src={refSrc} alt="Ammi's pot at this step" className="h-full w-full object-cover" />
+            : <VideoLoop clip={clip} />}
+          <span className={tag}>{source === "ammi" ? "Ammi's pot" : "Same step, in the video"}</span>
+          {hasAmmi ? (
+            <div className="absolute right-3 top-3 flex rounded-full bg-foreground/80 p-0.5 text-[11px] font-bold">
+              {(["ammi", "video"] as const).map((k) => (
+                <button key={k} onClick={() => setSource(k)} className={cn("rounded-full px-2.5 py-1", source === k && "bg-background text-foreground")}>{k === "ammi" ? "Ammi" : "Video"}</button>
+              ))}
             </div>
-          ) : <img src={refSrc} alt="Ammi's pot at this step" onError={() => setNoRef(true)} className="h-full w-full object-cover" />}
-          <span className="absolute left-3 top-3 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]">Ammi's pot</span>
+          ) : null}
+          {source === "video" ? (
+            <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-semibold">
+              {RECIPE.videoCredit} <ExternalLink className="size-3" />
+            </a>
+          ) : null}
         </div>
       </div>
       <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
@@ -615,7 +709,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
             {step.tip ? (
               <Alert variant="tip" className="mt-3"><AlertTitle>Ammi says</AlertTitle><AlertDescription>{step.tip}</AlertDescription></Alert>
             ) : null}
-            <Button variant="outline" size="lg" className="mt-4 w-full" onClick={() => setCompare(true)}><Columns2 /> Compare with Ammi</Button>
+            <Button variant="outline" size="lg" className="mt-4 w-full" onClick={() => setCompare(true)}><Columns2 /> Compare your pot</Button>
             {page === total ? (
               <div className="mt-10 border-t border-border pt-6">
                 <p className="text-[22px] font-extrabold tracking-[-0.01em]">That's it. Khana tayyar hai.</p>
@@ -647,7 +741,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
         </SheetContent>
       </Sheet>
 
-      {compare && step ? <Compare look={step.look} refSrc={step.ref} onClose={() => setCompare(false)} /> : null}
+      {compare && step ? <Compare look={step.look} refSrc={step.ref} clip={step.clip} onClose={() => setCompare(false)} /> : null}
     </div>
   );
 }

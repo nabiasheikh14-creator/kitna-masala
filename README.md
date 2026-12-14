@@ -28,4 +28,4 @@ Then commit and push; Vercel deploys on its own.
 
 ## How the camera is shared
 
-Only one part of the app holds the camera at a time. The scanner starts it when you tap Start camera and releases it as soon as you leave. Compare with Ammi opens its own camera stream and stops it when closed. Measure again restarts the scanner.
+Only one part of the app holds the camera at a time. The scanner starts it when you tap Start camera and releases it as soon as you leave. Compare opens its own camera stream and stops it when closed. Measure again restarts the scanner.

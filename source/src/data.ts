@@ -15,6 +15,7 @@ export const RECIPE = {
   sachetServes: 6,
   sachetGrams: 60,
   boxAspect: 6.3 / 4.4, // box front: 6.3 in tall, 4.4 in wide
+  videoId: "Im_DavKuvps",
   videoUrl: "https://www.youtube.com/shorts/Im_DavKuvps",
   videoLabel: "Watch this box being cooked",
   videoCredit: "Sweety's Home Cooking on YouTube",
@@ -40,6 +41,8 @@ export interface Step {
   tip: string;
   /** Ammi's photo of this exact stage, for Compare with Ammi. */
   ref: string;
+  /** The seconds of the video that show this stage, looped in Compare. */
+  clip: [number, number];
   timer?: number;
   timerLabel?: string;
 }
@@ -53,6 +56,7 @@ export function steps(f: number): Step[] {
       look: "Deep golden onions, and oil shining at the edges of the pan.",
       tip: "",
       ref: "refs/step1.jpg",
+      clip: [2, 5],
     },
     {
       title: "Meat and masala",
@@ -61,6 +65,7 @@ export function steps(f: number): Step[] {
       look: "Meat soft when pressed, a thick masala, oil sitting on top.",
       tip: "",
       ref: "refs/step2.jpg",
+      clip: [5, 13.5],
       timer: 600,
       timerLabel: "Stir-fry · 10 min",
     },
@@ -71,6 +76,7 @@ export function steps(f: number): Step[] {
       look: "Pinch a grain: soft outside, a small hard white centre.",
       tip: "",
       ref: "refs/step3.jpg",
+      clip: [14, 17],
     },
     {
       title: "Layer and dum",
@@ -79,6 +85,7 @@ export function steps(f: number): Step[] {
       look: "Steam rising, every grain soft and separate.",
       tip: "",
       ref: "refs/step4.jpg",
+      clip: [20, 26.5],
       timer: 600,
       timerLabel: "Dum · 10 min",
     },
