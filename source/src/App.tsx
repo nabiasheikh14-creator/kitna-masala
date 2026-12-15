@@ -13,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./ui/sheet";
 import { cn } from "./ui/utils";
 import { BRANDS, RECIPE, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Settings } from "./data";
+import { Hero } from "./Hero";
 import { drawOverlay, setArEvents, startAr, stopAr } from "./ar";
 
 /* ------------------------------------------------------------------ */
@@ -109,64 +110,26 @@ function ServesPicker({ s, set, className }: { s: Settings; set: (p: Partial<Set
 /* Landing                                                             */
 /* ------------------------------------------------------------------ */
 function Nav() {
+  const [solid, setSolid] = React.useState(false);
+  React.useEffect(() => {
+    const on = () => setSolid(scrollY > innerHeight * 0.6);
+    on(); addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
+  const link = cn("hidden rounded-md px-3 py-2 text-sm font-semibold transition-colors md:block", solid ? "hover:bg-accent" : "hover:bg-primary-foreground/10");
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <header className={cn("fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,color] duration-300",
+      solid ? "border-b border-border/70 bg-background/85 text-foreground backdrop-blur-md" : "border-b border-transparent text-primary-foreground")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8">
         <a href="#/" aria-label="Kitna Masala? Home"><Logo /></a>
         <nav className="flex items-center gap-1 md:gap-2">
-          <a href="#how" className="hidden rounded-md px-3 py-2 text-sm font-semibold hover:bg-accent md:block">How it works</a>
-          <a href="#boxes" className="hidden rounded-md px-3 py-2 text-sm font-semibold hover:bg-accent md:block">Boxes</a>
-          <a href="#ammi" className="hidden rounded-md px-3 py-2 text-sm font-semibold hover:bg-accent md:block">Ammi's kitchen</a>
-          <Button size="sm" onClick={openScanner} className="ml-2"><Camera /> Start camera</Button>
+          <a href="#how" className={link}>How it works</a>
+          <a href="#boxes" className={link}>Boxes</a>
+          <a href="#ammi" className={link}>Compare</a>
+          <Button size="sm" variant={solid ? "default" : "brand"} onClick={openScanner} className="ml-2"><Camera /> Start camera</Button>
         </nav>
       </div>
     </header>
-  );
-}
-
-function Hero({ s }: { s: Settings }) {
-  const m = masala(s);
-  return (
-    <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 md:grid-cols-[1.1fr_1fr] md:gap-16 md:px-8 md:pb-28 md:pt-20">
-      <div>
-        <Reveal><Label className="text-brand-ink">A measuring helper for boxed masala</Label></Reveal>
-        <Reveal delay={60}>
-          <h1 className="mt-5 text-[52px] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[68px] lg:text-[88px]">
-            Kitna masala?<br /><span className="text-brand-ink">Bas itna.</span>
-          </h1>
-        </Reveal>
-        <Reveal delay={120}><Urdu className="mt-4 text-[30px] leading-[60px] text-muted-foreground md:text-left md:[direction:rtl]">کتنا مصالحہ؟ بس اتنا۔</Urdu></Reveal>
-        <Reveal delay={180}>
-          <p className="mt-4 max-w-md text-[17px] leading-7 text-muted-foreground">
-            Point your phone at the box. The camera marks how much of the sachet to use for the people you're cooking for. Then the recipe walks you through the rest, the way your mother would.
-          </p>
-        </Reveal>
-        <Reveal delay={240}>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button variant="brand" size="lg" onClick={openScanner}><Camera /> Start camera</Button>
-            <Button variant="outline" size="lg" onClick={() => go("recipe")}>No box? See the recipe</Button>
-          </div>
-          <p className="mt-4 text-[13px] text-muted-foreground">Runs in your phone's browser. Nothing to install.</p>
-        </Reveal>
-      </div>
-
-      <Reveal delay={120} className="relative mx-auto w-full max-w-[420px] md:max-w-none">
-        <div className="relative rounded-xl bg-secondary p-8 md:p-12">
-          <div className="relative mx-auto aspect-[4.4/6.3] w-[72%] overflow-hidden rounded-md shadow-[0_30px_60px_-20px_rgba(46,21,18,0.45)]">
-            <img src="img/shan-bombay-biryani.jpg" alt="The front of a Shan Special Bombay Biryani box" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-foreground/35" />
-            <div className="absolute inset-x-[30%] top-[9%] h-[28%] overflow-hidden rounded-md border-2 border-background bg-background/15 backdrop-blur-[2px]">
-              <div className="absolute inset-x-0 bottom-0 bg-brand transition-[height] duration-700 ease-out" style={{ height: `${m.value * 100}%` }} />
-            </div>
-            <div className="absolute inset-x-[20%] border-t-2 border-dashed border-background transition-[top] duration-700 ease-out" style={{ top: `${9 + 28 * (1 - m.value)}%` }} />
-          </div>
-          <Measure
-            fraction={m.fraction} value={m.value} grams={m.grams} serves={s.serves} tone={s.spice}
-            className="absolute -bottom-8 -left-3 w-[86%] shadow-[0_20px_40px_-18px_rgba(46,21,18,0.35)] md:-left-10 md:w-[80%]"
-          />
-        </div>
-      </Reveal>
-    </section>
   );
 }
 
@@ -355,12 +318,12 @@ function Footer() {
   );
 }
 
-function Home({ s }: { s: Settings }) {
+function Home({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) {
   return (
     <>
       <Nav />
       <main>
-        <Hero s={s} />
+        <Hero s={s} set={set} onStart={openScanner} onRecipe={() => go("recipe")} />
         <Stats />
         <How />
         <Library />
@@ -754,5 +717,5 @@ export default function App() {
   React.useEffect(() => { if (route.name !== "scan") stopAr(); }, [route.name]);
   if (route.name === "scan") return <Scan s={s} set={set} />;
   if (route.name === "recipe") return <Recipe page={route.page} s={s} set={set} />;
-  return <Home s={s} />;
+  return <Home s={s} set={set} />;
 }
