@@ -9,7 +9,7 @@ import { cn } from "./ui/utils";
 import { BRANDS, TOTAL_BOXES, type Box } from "./data";
 
 function useCols() {
-  const pick = () => (innerWidth >= 1280 ? 6 : innerWidth >= 1024 ? 5 : innerWidth >= 640 ? 4 : 3);
+  const pick = () => (innerWidth >= 1280 ? 6 : innerWidth >= 1024 ? 5 : innerWidth >= 640 ? 4 : 2);
   const [c, setC] = React.useState(pick);
   React.useEffect(() => { const on = () => setC(pick()); addEventListener("resize", on); return () => removeEventListener("resize", on); }, []);
   return c;
@@ -86,7 +86,7 @@ export function Library({ onScan }: { onScan: () => void }) {
   const rows = (tab === "all" ? BRANDS : BRANDS.filter((b) => b.id === tab))
     .flatMap((b) => b.boxes.map((box) => ({ box, brand: b.name })))
     .sort((a, b) => (a.box.status === "works" ? -1 : b.box.status === "works" ? 1 : 0));
-  const LIMIT = cols * 2 - 1;
+  const LIMIT = Math.max(cols * 2 - 1, 5);
   const items: React.ReactNode[] = (all ? rows : rows.slice(0, LIMIT)).map(({ box, brand }) => <BoxCard key={brand + box.name} box={box} brand={brand} onScan={onScan} />);
   if (!all && rows.length > LIMIT) {
     items.push(
