@@ -1,125 +1,137 @@
-/* The box library as a typeset register: grouped by kind of dish, numbered,
-   with dotted leaders to the Urdu name. Only the box that works is marked. */
+/* The pantry: the original box cards, standing on wooden shelves, one shelf per row.
+   Each shelf's boxes drop into place as it scrolls into view.
+   A box with a product photo shows it; boxes that don't work yet are greyed out. */
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
+import { Badge } from "./ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
 import { cn } from "./ui/utils";
 import { BRANDS, TOTAL_BOXES, type Box } from "./data";
-import { Shelves } from "./Shelves";
 
-type Row = { box: Box; brand: string; n: number };
+function useCols() {
+  const pick = () => (innerWidth >= 1280 ? 6 : innerWidth >= 1024 ? 5 : innerWidth >= 640 ? 4 : 3);
+  const [c, setC] = React.useState(pick);
+  React.useEffect(() => { const on = () => setC(pick()); addEventListener("resize", on); return () => removeEventListener("resize", on); }, []);
+  return c;
+}
 
-function useInView<T extends HTMLElement>() {
-  const ref = React.useRef<T>(null);
+function BoxCard({ box, brand, onScan }: { box: Box; brand: string; onScan: () => void }) {
+  const works = box.status === "works";
+  const [broken, setBroken] = React.useState(false);
+  const photo = works ? "img/shan-bombay-biryani.jpg" : !broken ? box.img : undefined;
+
+  if (works) {
+    return (
+      <button onClick={onScan} className="km-card group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg text-left outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring">
+        <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/20 to-transparent" />
+        <div className="absolute inset-x-0 top-0 p-2.5 md:p-3"><Badge variant="brand">Works now</Badge></div>
+        <div className="absolute inset-x-0 bottom-0 p-2.5 text-background md:p-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] opacity-80 md:text-[11px]">{brand}</p>
+          <p className="mt-0.5 text-[13px] font-bold leading-4 md:text-[16px] md:leading-5">{box.name}</p>
+          <p className="mt-1.5 flex items-center gap-1 text-[12px] font-semibold md:text-[13px]">Scan it <ArrowRight className="size-3.5" /></p>
+        </div>
+      </button>
+    );
+  }
+  if (photo) {
+    return (
+      <div className="km-card group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg bg-card" title={`${brand} ${box.name}: coming next`}>
+        <img src={photo} alt={`${brand} ${box.name}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)}
+          className="absolute inset-0 h-full w-full object-cover opacity-60 grayscale transition duration-500 group-hover:opacity-90" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/80 to-transparent p-2.5 pt-8">
+          <p className="text-[12px] font-bold leading-4 md:text-[14px]">{box.name}</p>
+          <p className="text-[10px] font-semibold text-muted-foreground">Coming next</p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="km-card flex aspect-[4.4/6.3] w-full flex-col justify-between rounded-lg border border-border bg-card p-2.5 md:p-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground md:text-[11px]">{brand}</p>
+      <div>
+        <p className="text-[13px] font-bold leading-4 tracking-[-0.005em] md:text-[16px] md:leading-5">{box.name}</p>
+        {box.urdu ? <p dir="rtl" lang="ur" className="mt-1 text-right font-urdu text-[14px] leading-7 text-muted-foreground md:text-[17px] md:leading-9">{box.urdu}</p> : null}
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="hidden truncate text-[12px] text-muted-foreground md:inline">{box.range || "Masala"}</span>
+        <Badge variant="outline" className="shrink-0 max-md:px-1.5 max-md:text-[10px]">Coming next</Badge>
+      </div>
+    </div>
+  );
+}
+
+function Shelf({ children }: { children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null);
   const [on, setOn] = React.useState(false);
   React.useEffect(() => {
     const el = ref.current;
     if (!el || !("IntersectionObserver" in window)) { setOn(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { rootMargin: "0px 0px -8% 0px" });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { rootMargin: "0px 0px -12% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return [ref, on] as const;
-}
-
-function Entry({ r, showBrand, i, onScan }: { r: Row; showBrand: boolean; i: number; onScan: () => void }) {
-  const works = r.box.status === "works";
-  const body = (
-    <>
-      <span className="w-7 shrink-0 text-[12px] font-semibold tabular-nums text-muted-foreground">{String(r.n).padStart(2, "0")}</span>
-      <span className={cn("min-w-0 shrink truncate text-[16px] font-bold leading-6 tracking-[-0.005em] md:text-[17px]", works && "text-brand-ink")}>
-        {r.box.name}
-        {showBrand ? <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{r.brand}</span> : null}
-      </span>
-      <span aria-hidden className="km-leader mx-2 min-w-6 flex-1" />
-      {works ? (
-        <span className="flex shrink-0 items-center gap-1 text-[13px] font-bold text-brand-ink">Scan it <ArrowRight className="size-3.5" /></span>
-      ) : r.box.urdu ? (
-        <span dir="rtl" lang="ur" className="shrink-0 font-urdu text-[17px] leading-8 text-muted-foreground">{r.box.urdu}</span>
-      ) : null}
-    </>
-  );
-  const cls = "km-entry flex items-baseline py-2.5";
   return (
-    <li style={{ ["--i" as any]: i }} className={cn(works && "relative -mx-3 rounded-md bg-[#F96015]/[0.08] px-3")}>
-      {works ? <button onClick={onScan} className={cn(cls, "w-full text-left")}>{body}</button> : <div className={cls}>{body}</div>}
-    </li>
-  );
-}
-
-function Group({ title, rows, showBrand, onScan }: { title: string; rows: Row[]; showBrand: boolean; onScan: () => void }) {
-  const [ref, on] = useInView<HTMLDivElement>();
-  return (
-    <div ref={ref} className={cn("km-group break-inside-avoid pb-10", on && "km-in")}>
-      <div className="flex items-baseline justify-between border-b-2 border-foreground pb-2">
-        <h3 className="text-[13px] font-extrabold uppercase tracking-[0.16em]">{title}</h3>
-        <span className="text-[12px] font-semibold tabular-nums text-muted-foreground">{rows.length}</span>
-      </div>
-      <ul className="divide-y divide-border">
-        {rows.map((r, i) => <Entry key={r.brand + r.box.name} r={r} showBrand={showBrand} i={i} onScan={onScan} />)}
-      </ul>
+    <div ref={ref} className={cn("km-shelf", on && "km-in")}>
+      {children}
+      <div aria-hidden className="km-plank" />
     </div>
   );
 }
 
 export function Library({ onScan }: { onScan: () => void }) {
   const [tab, setTab] = React.useState("all");
-  const [open, setOpen] = React.useState(false);
-  const brands = tab === "all" ? BRANDS : BRANDS.filter((b) => b.id === tab);
-
-  // number every box once, then group by kind of dish
-  const rows: Row[] = brands.flatMap((b) => b.boxes.map((box) => ({ box, brand: b.name, n: 0 })));
-  const order: string[] = [];
-  const groups = new Map<string, Row[]>();
-  for (const r of rows) {
-    const k = r.box.range || "Masala";
-    if (!groups.has(k)) { groups.set(k, []); order.push(k); }
-    groups.get(k)!.push(r);
+  const [all, setAll] = React.useState(false);
+  const cols = useCols();
+  const rows = (tab === "all" ? BRANDS : BRANDS.filter((b) => b.id === tab))
+    .flatMap((b) => b.boxes.map((box) => ({ box, brand: b.name })))
+    .sort((a, b) => (a.box.status === "works" ? -1 : b.box.status === "works" ? 1 : 0));
+  const LIMIT = cols * 2 - 1;
+  const items: React.ReactNode[] = (all ? rows : rows.slice(0, LIMIT)).map(({ box, brand }) => <BoxCard key={brand + box.name} box={box} brand={brand} onScan={onScan} />);
+  if (!all && rows.length > LIMIT) {
+    items.push(
+      <button key="more" onClick={() => setAll(true)} className="km-card flex aspect-[4.4/6.3] w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-input text-center hover:bg-accent">
+        <span className="text-[24px] font-extrabold tabular-nums md:text-[28px]">+{rows.length - LIMIT}</span>
+        <span className="text-[13px] font-semibold">Show all</span>
+      </button>,
+    );
   }
-  // the group with the working box first
-  order.sort((a, b) => Number(groups.get(b)!.some((r) => r.box.status === "works")) - Number(groups.get(a)!.some((r) => r.box.status === "works")));
-  let k = 0;
-  for (const g of order) for (const r of groups.get(g)!) r.n = ++k; // number in the order they're shown
-  const shown = open ? order : order.slice(0, 3);
+  const shelves: React.ReactNode[][] = [];
+  for (let i = 0; i < items.length; i += cols) shelves.push(items.slice(i, i + cols));
   const brand = BRANDS.find((b) => b.id === tab);
 
-  const [head, headOn] = useInView<HTMLDivElement>();
-
   return (
-    <section id="boxes" className="relative scroll-mt-16 border-t border-border">
-      <Shelves onScan={onScan} />
-      <div className="mx-auto max-w-6xl px-5 pb-24 pt-8 md:px-8 md:pb-32">
-        <div ref={head} className={cn("km-head", headOn && "km-in")}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-ink">The full list</p>
-          <p className="mt-3 max-w-lg text-[17px] leading-7 text-muted-foreground">Biryani works today. The rest of the pantry is next, box by box.</p>
+    <section id="boxes" className="km-pantry relative scroll-mt-16">
+      <div className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
+        <div className="max-w-xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-ink">The pantry</p>
+          <h2 className="mt-4 text-[36px] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[48px]">Every box in the pantry.</h2>
+          <p className="mt-5 text-[17px] leading-7 text-muted-foreground">
+            {TOTAL_BOXES} boxes from {BRANDS.length} brands. One works today; the rest are coming, one box at a time.
+          </p>
         </div>
 
-        {/* brands, as words */}
-        <div role="tablist" aria-label="Brand" className="-mx-5 mt-8 flex items-baseline gap-x-7 overflow-x-auto whitespace-nowrap border-b border-border px-5 pb-4 [scrollbar-width:none] md:mx-0 md:gap-x-8 md:overflow-visible md:px-0">
-          {[{ id: "all", name: "All brands", count: TOTAL_BOXES, plus: false }, ...BRANDS.map((b) => ({ id: b.id, name: b.name, count: b.boxes.length, plus: !b.complete }))].map((b) => (
-            <button
-              key={b.id} role="tab" aria-selected={tab === b.id}
-              onClick={() => { setTab(b.id); setOpen(false); }}
-              className={cn("relative shrink-0 text-[22px] font-extrabold tracking-[-0.02em] transition-colors md:text-[28px]",
-                tab === b.id ? "text-foreground" : "text-foreground/30 hover:text-foreground/60")}
-            >
-              {b.name}<sup className="ml-1 text-[12px] font-bold tabular-nums tracking-normal">{b.count}{b.plus ? "+" : ""}</sup>
-              <span className={cn("absolute -bottom-4 left-0 h-[3px] bg-brand transition-all duration-500", tab === b.id ? "w-full" : "w-0")} />
-            </button>
+        <Tabs value={tab} onValueChange={(v) => { setTab(v); setAll(false); }} className="mt-10">
+          <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+            <TabsList>
+              <TabsTrigger value="all">All <span className="ml-1.5 tabular-nums text-muted-foreground">{TOTAL_BOXES}</span></TabsTrigger>
+              {BRANDS.map((b) => (
+                <TabsTrigger key={b.id} value={b.id}>{b.name} <span className="ml-1.5 tabular-nums text-muted-foreground">{b.boxes.length}{b.complete ? "" : "+"}</span></TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </Tabs>
+        <p className="mt-4 min-h-5 text-[13px] text-muted-foreground">{brand ? `Source: ${brand.source}` : ""}</p>
+
+        <div key={tab + cols + String(all)} className="mt-8 flex flex-col gap-10 md:gap-14">
+          {shelves.map((row, i) => (
+            <Shelf key={i}>
+              <div className="grid items-end gap-2.5 px-2 md:gap-4 md:px-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+                {row.map((card, j) => <div key={j} className="km-drop" style={{ ["--j" as any]: j }}>{card}</div>)}
+              </div>
+            </Shelf>
           ))}
         </div>
-        <p className="mt-4 min-h-5 text-[13px] text-muted-foreground">{brand ? brand.source : ""}</p>
-
-        <div key={tab} className="mt-10 gap-12 md:columns-2 lg:columns-3">
-          {shown.map((k) => <Group key={k} title={k} rows={groups.get(k)!} showBrand={tab === "all"} onScan={onScan} />)}
-        </div>
-
-        {order.length > 3 ? (
-          <button onClick={() => setOpen(!open)} className="group mt-2 flex w-full items-center gap-4 text-[15px] font-bold">
-            <span className="h-px flex-1 bg-border" />
-            <span className="flex items-center gap-2">{open ? "Show less" : `Show all ${order.length} kinds of dish`} <ArrowRight className={cn("size-4 transition-transform", open ? "-rotate-90" : "rotate-90")} /></span>
-            <span className="h-px flex-1 bg-border" />
-          </button>
-        ) : null}
       </div>
     </section>
   );

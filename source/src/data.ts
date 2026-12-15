@@ -126,7 +126,7 @@ export function qty(i: { qty: number; unit: string }, s: Settings) {
    The box library. "works" = the app recognises this box today.
    ===================================================================== */
 export type Status = "works" | "next";
-export interface Box { name: string; urdu?: string; range?: string; status: Status }
+export interface Box { name: string; urdu?: string; range?: string; status: Status; /** product photo from the brand, credited in the footer */ img?: string }
 export interface Brand { id: string; name: string; urdu: string; source: string; complete: boolean; boxes: Box[] }
 
 const next = (name: string, range?: string, urdu?: string): Box => ({ name, range, urdu, status: "next" });
