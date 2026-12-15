@@ -105,3 +105,32 @@ html.km-scan #km-ar { display: block; }
 @keyframes km-spin { to { transform: rotate(360deg); } }
 @keyframes km-tick { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } }
 @keyframes km-bar { from { transform: scaleX(0); } }
+
+/* ================= How it works ================= */
+.km-how { background:
+  radial-gradient(70% 50% at 80% 30%, rgba(249,96,21,.07), transparent 70%),
+  linear-gradient(var(--background), var(--card)); }
+.km-glow { background: radial-gradient(circle, rgba(249,96,21,.16), transparent 62%); }
+.km-screen { opacity: 0; transform: scale(1.04); filter: blur(6px); transition: opacity .6s ease, transform .8s cubic-bezier(.2,.8,.2,1), filter .6s ease; }
+.km-screen-on { opacity: 1; transform: none; filter: none; }
+/* step 1: the box drifts like a hand-held camera; the frame closes in and locks */
+.km-lock { opacity: .9; }
+.km-found { opacity: 0; transition: opacity .4s ease 1.6s, transform .4s ease 1.6s; transform: translateY(-6px); }
+.km-found.km-on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .km-track.km-on { animation: km-handheld 4s ease-in-out infinite; }
+  .km-lock.km-on { animation: km-lockon 1.6s cubic-bezier(.2,.8,.2,1) both; }
+  .km-phone { animation: km-phone-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  .km-how-title > span { display: inline; animation: km-fade linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; opacity: 0; transform: translateY(20px); }
+}
+@keyframes km-handheld { 0%,100% { transform: translate(-50%,-50%) rotate(-2deg); } 50% { transform: translate(-48%,-52%) rotate(1.5deg); } }
+@keyframes km-lockon { from { transform: translate(-50%,-50%) scale(1.45); opacity: 0; } 60% { opacity: .9; } to { transform: translate(-50%,-50%) scale(1); } }
+@keyframes km-phone-in { from { transform: translateY(80px) rotate(4deg) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@supports not (animation-timeline: view()) {
+  .km-how-title > span { opacity: 1; transform: none; animation: none; }
+  .km-phone { animation: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .km-wobble { animation: km-wobble 3.5s ease-in-out infinite; }
+}
+@keyframes km-wobble { 50% { transform: translate(-49%, -51%) rotate(2deg); } }

@@ -14,6 +14,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { cn } from "./ui/utils";
 import { BRANDS, RECIPE, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Settings } from "./data";
 import { Hero } from "./Hero";
+import { HowItWorks } from "./HowItWorks";
+import { CompareSection } from "./CompareSection";
 import { drawOverlay, setArEvents, startAr, stopAr } from "./ar";
 
 /* ------------------------------------------------------------------ */
@@ -116,17 +118,13 @@ function Nav() {
     on(); addEventListener("scroll", on, { passive: true });
     return () => removeEventListener("scroll", on);
   }, []);
-  const link = cn("hidden rounded-md px-3 py-2 text-sm font-semibold transition-colors md:block", solid ? "hover:bg-accent" : "hover:bg-primary-foreground/10");
   return (
     <header className={cn("fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,color] duration-300",
       solid ? "border-b border-border/70 bg-background/85 text-foreground backdrop-blur-md" : "border-b border-transparent text-primary-foreground")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8">
         <a href="#/" aria-label="Kitna Masala? Home"><Logo /></a>
         <nav className="flex items-center gap-1 md:gap-2">
-          <a href="#how" className={link}>How it works</a>
-          <a href="#boxes" className={link}>Boxes</a>
-          <a href="#ammi" className={link}>Compare</a>
-          <Button size="sm" variant={solid ? "default" : "brand"} onClick={openScanner} className="ml-2"><Camera /> Start camera</Button>
+          <Button size="sm" variant={solid ? "default" : "brand"} onClick={openScanner}><Camera /> Start camera</Button>
         </nav>
       </div>
     </header>
@@ -150,38 +148,6 @@ function Stats() {
           </Reveal>
         ))}
       </div>
-    </section>
-  );
-}
-
-function How() {
-  const list = [
-    { t: "Point at the box", d: "Hold your phone over the front of the box. The app finds it in a second or two, even at an angle." },
-    { t: "Say how many", d: "Pick 1, 2, 4 or 6 people, and mild if you like. The share of the sachet is drawn right on the box." },
-    { t: "Cook with Ammi", d: "Put the phone down. Each step says what the pot should look like, with timers and her photos to compare." },
-  ];
-  return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 md:px-8 md:py-32">
-      <Reveal className="max-w-2xl">
-        <Label>How it works</Label>
-        <h2 className="mt-4 text-[36px] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[48px]">
-          The camera is for one moment. The rest is a recipe you can read.
-        </h2>
-        <p className="mt-5 text-[17px] leading-7 text-muted-foreground">
-          A box serves 12. Most people cooking from one are cooking for 2 or 4, and the back of the box doesn't do the maths. That measuring moment is the only time the camera earns its place, so that's the only time it's on.
-        </p>
-      </Reveal>
-      <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
-        {list.map((it, i) => (
-          <Reveal key={it.t} delay={i * 80}>
-            <li className="border-t-2 border-foreground pt-6">
-              <p className="text-sm font-bold tabular-nums text-brand-ink">0{i + 1}</p>
-              <h3 className="mt-3 text-[22px] font-bold leading-7 tracking-[-0.01em]">{it.t}</h3>
-              <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{it.d}</p>
-            </li>
-          </Reveal>
-        ))}
-      </ol>
     </section>
   );
 }
@@ -250,7 +216,7 @@ function Library() {
           </div>
         </Tabs>
         <p className="mt-4 min-h-5 text-[13px] text-muted-foreground">
-          {brand ? `Source: ${brand.source}` : "The + means the brand makes more boxes than are listed here."}
+          {brand ? `Source: ${brand.source}` : ""}
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-6">
@@ -267,52 +233,14 @@ function Library() {
   );
 }
 
-function AmmiSection() {
-  return (
-    <section id="ammi" className="scroll-mt-16 bg-primary text-primary-foreground">
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 md:grid-cols-2 md:px-8 md:py-32">
-        <Reveal>
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand">Ammi's kitchen</p>
-          <h2 className="mt-4 text-[36px] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[48px]">
-            The box tells you what. Ammi tells you when.
-          </h2>
-          <p className="mt-5 text-[17px] leading-7 opacity-80">
-            "Fry until the oil separates" means nothing the first time. Every step says what the pot should look like, and Compare puts your camera next to the same moment from a real kitchen, looping, so you can see if you're there yet.
-          </p>
-          <p className="mt-4 text-[15px] leading-6 opacity-60">For now the moments come from a home cook's video of this box. Ammi's own photos and tips are being added.</p>
-          <Button variant="secondary" size="lg" className="mt-8" onClick={() => go("recipe/1")}>Try a step <ArrowRight /></Button>
-        </Reveal>
-        <Reveal delay={100}>
-          <div className="grid grid-cols-2 gap-3">
-            {["Your pot", "Same step"].map((t, i) => (
-              <div key={t} className="relative aspect-[3/4] overflow-hidden rounded-lg border border-primary-foreground/15">
-                {i === 0
-                  ? <div className="flex h-full w-full items-center justify-center bg-black/30"><div className="km-frame aspect-square w-1/2" /></div>
-                  : <div className="km-weave h-full w-full" />}
-                <span className="absolute left-3 top-3 rounded-full bg-primary/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]">{t}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 text-[13px] opacity-60">Look for: deep golden onions, and oil shining at the edges of the pan.</p>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
 function Footer() {
   return (
-    <footer className="mx-auto max-w-6xl px-5 py-12 md:px-8">
-      <div className="flex flex-col gap-6 border-t border-border pt-8 md:flex-row md:items-start md:justify-between">
-        <div>
-          <Logo className="h-8" />
-          <p className="mt-3 max-w-sm text-[13px] leading-5 text-muted-foreground">
-            A student concept by Nabia Shaikh Nadeem. Not affiliated with Shan Foods, National Foods or Mehran. Brand names are used only to say which box the app reads.
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <Button variant="brand" onClick={openScanner}><Camera /> Start camera</Button>
-        </div>
+    <footer className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
+      <div className="flex flex-col gap-6 border-t border-border pt-10 sm:flex-row sm:items-center sm:gap-10">
+        <Logo className="h-20 shrink-0 md:h-28" />
+        <p className="max-w-md text-[14px] leading-6 text-muted-foreground">
+          A student concept by Nabia Shaikh Nadeem. Not affiliated with Shan Foods, National Foods or Mehran. Brand names are used only to say which box the app reads.
+        </p>
       </div>
     </footer>
   );
@@ -325,9 +253,9 @@ function Home({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) 
       <main>
         <Hero s={s} set={set} onStart={openScanner} onRecipe={() => go("recipe")} />
         <Stats />
-        <How />
+        <HowItWorks />
         <Library />
-        <AmmiSection />
+        <CompareSection onTry={() => go("recipe/1")} />
       </main>
       <Footer />
     </>
