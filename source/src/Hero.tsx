@@ -14,7 +14,7 @@ const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-
 const LAYERS = [
   { id: "shadow", color: "rgba(0,0,0,.4)", dx: 1, cls: "" },
   { id: "base", color: "rgba(243,232,204,.07)", dx: 0, cls: "" },
-  { id: "light", color: "rgba(255,214,170,.6)", dx: 0, cls: "km-jaali-light" },
+  { id: "light", color: "rgba(255,214,170,.5)", dx: 0, cls: "km-jaali-light" },
 ];
 function Jaali() {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -30,8 +30,11 @@ function Jaali() {
       // with no mouse, the light drifts slowly on its own
       if (!touched || t - last > 4000) { tx = 0.62 + Math.cos(t / 5200) * 0.28; ty = 0.45 + Math.sin(t / 4100) * 0.3; }
       x += (tx - x) * 0.06; y += (ty - y) * 0.06;
-      ref.current?.style.setProperty("--lx", `${(x * 100).toFixed(2)}%`);
-      ref.current?.style.setProperty("--ly", `${(y * 100).toFixed(2)}%`);
+      const light = ref.current?.querySelector<HTMLElement>(".km-jaali-light");
+      if (light) {
+        const m = `radial-gradient(circle 340px at ${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%)`;
+        light.style.webkitMaskImage = m; light.style.maskImage = m;
+      }
       raf = requestAnimationFrame(tick);
     };
     if (!reduced()) { el.addEventListener("pointermove", move); raf = requestAnimationFrame(tick); }
@@ -39,21 +42,24 @@ function Jaali() {
   }, []);
   return (
     <div ref={ref} aria-hidden className="km-jaali pointer-events-none absolute inset-0">
-      <svg className="absolute inset-0 h-full w-full">
-        <defs>
-          {LAYERS.map((l) => (
-            <pattern key={l.id} id={`km-ogee-${l.id}`} width="44" height="64" patternUnits="userSpaceOnUse" x={l.dx} y={l.dx}>
-              <g fill="none" stroke={l.color} strokeWidth="1.1">
-                <path d="M22 2 C31 12 42 18 42 32 C42 46 31 52 22 62 C13 52 2 46 2 32 C2 18 13 12 22 2 Z" />
-                <path d="M22 20 L26 32 L22 44 L18 32 Z" />
-              </g>
-              <g fill={l.color}><circle cx="0" cy="0" r="2.2" /><circle cx="44" cy="0" r="2.2" /><circle cx="0" cy="64" r="2.2" /><circle cx="44" cy="64" r="2.2" /></g>
-            </pattern>
-          ))}
-        </defs>
-        {/* debossed: a dark edge and a light edge one pixel apart, then the raking light */}
-        {LAYERS.map((l) => <rect key={l.id} width="100%" height="100%" fill={`url(#km-ogee-${l.id})`} className={l.cls} />)}
-      </svg>
+      {/* Each layer is its own svg, so the light can be masked as an HTML element:
+          Safari ignores CSS masks on shapes inside an svg. */}
+      {LAYERS.map((l) => (
+        <div key={l.id} className={cn("absolute inset-0", l.cls)}>
+          <svg className="absolute inset-0 h-full w-full">
+            <defs>
+              <pattern id={`km-ogee-${l.id}`} width="44" height="64" patternUnits="userSpaceOnUse" x={l.dx} y={l.dx}>
+                <g fill="none" stroke={l.color} strokeWidth="1.1">
+                  <path d="M22 2 C31 12 42 18 42 32 C42 46 31 52 22 62 C13 52 2 46 2 32 C2 18 13 12 22 2 Z" />
+                  <path d="M22 20 L26 32 L22 44 L18 32 Z" />
+                </g>
+                <g fill={l.color}><circle cx="0" cy="0" r="2.2" /><circle cx="44" cy="0" r="2.2" /><circle cx="0" cy="64" r="2.2" /><circle cx="44" cy="64" r="2.2" /></g>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill={`url(#km-ogee-${l.id})`} />
+          </svg>
+        </div>
+      ))}
     </div>
   );
 }
@@ -214,10 +220,10 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
           <p className="km-rise mt-4 max-w-[30rem] text-[17px] leading-7 opacity-75" style={{ ["--d" as any]: "600ms" }}>
             Point your phone at the box. The camera marks exactly how much of the sachet to use for the people you're cooking for, then walks you through the rest.
           </p>
-          <div className="km-rise mt-9 flex flex-wrap gap-3" style={{ ["--d" as any]: "700ms" }}>
-            <Button variant="brand" size="lg" onClick={onStart}><Camera /> Start camera</Button>
-            <Button size="lg" onClick={onRecipe} className="border border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10">
-              No box? See the recipe
+          <div className="km-rise mt-9 grid grid-cols-2 gap-2 sm:flex sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
+            <Button variant="brand" size="lg" onClick={onStart} className="px-4 sm:px-6"><Camera /> Start camera</Button>
+            <Button size="lg" onClick={onRecipe} className="border border-primary-foreground/30 bg-transparent px-4 text-primary-foreground hover:bg-primary-foreground/10 sm:px-6">
+              <span className="hidden sm:inline">No box?&nbsp;</span>See the recipe
             </Button>
           </div>
           <p className="km-rise mt-4 text-[13px] opacity-55" style={{ ["--d" as any]: "760ms" }}>Runs in your phone's browser. Nothing to install.</p>

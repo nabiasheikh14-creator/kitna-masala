@@ -61,8 +61,8 @@ html.km-scan #km-ar { display: block; }
 }
 .km-jaali { --lx: 70%; --ly: 35%; }
 .km-jaali-light {
-  -webkit-mask-image: radial-gradient(circle 340px at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
-          mask-image: radial-gradient(circle 340px at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+  -webkit-mask-image: radial-gradient(circle 340px at 70% 35%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+          mask-image: radial-gradient(circle 340px at 70% 35%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
 }
 .km-hero::after { /* the warm pool of light itself */
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
