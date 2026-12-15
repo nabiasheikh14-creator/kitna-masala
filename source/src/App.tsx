@@ -16,6 +16,7 @@ import { BRANDS, RECIPE, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, typ
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { CompareSection } from "./CompareSection";
+import { Library } from "./Library";
 import { drawOverlay, setArEvents, startAr, stopAr } from "./ar";
 
 /* ------------------------------------------------------------------ */
@@ -134,7 +135,7 @@ function Nav() {
 function Stats() {
   const items = [
     { n: BRANDS.length, label: "Brands catalogued", sub: "Shan, National and Mehran" },
-    { n: TOTAL_BOXES, label: "Boxes in the library", sub: "Biryani to haleem to BBQ" },
+    { n: TOTAL_BOXES, label: "Boxes in the pantry", sub: "Biryani to haleem to BBQ" },
     { n: WORKING.length, label: "Box that works today", sub: `${WORKING[0].brand} ${WORKING[0].name}` },
   ];
   return (
@@ -147,87 +148,6 @@ function Stats() {
             <p className="text-sm text-muted-foreground">{it.sub}</p>
           </Reveal>
         ))}
-      </div>
-    </section>
-  );
-}
-
-function BoxCard({ box, brand }: { box: Box; brand: string }) {
-  const works = box.status === "works";
-  if (works) {
-    return (
-      <button onClick={openScanner} className="group relative aspect-[4.4/6.3] overflow-hidden rounded-lg text-left outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring">
-        <img src="img/shan-bombay-biryani.jpg" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/25 to-transparent" />
-        <div className="absolute inset-x-0 top-0 p-3"><Badge variant="brand">Works now</Badge></div>
-        <div className="absolute inset-x-0 bottom-0 p-3 text-background">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] opacity-80">{brand}</p>
-          <p className="mt-1 text-[16px] font-bold leading-5">{box.name}</p>
-          <p className="mt-2 flex items-center gap-1 text-[13px] font-semibold">Scan it <ArrowRight className="size-3.5" /></p>
-        </div>
-      </button>
-    );
-  }
-  return (
-    <div className="flex aspect-[4.4/6.3] flex-col justify-between rounded-lg border border-border bg-card p-3">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{brand}</p>
-      <div>
-        <p className="text-[16px] font-bold leading-5 tracking-[-0.005em]">{box.name}</p>
-        {box.urdu ? <Urdu className="mt-1 text-right text-[17px] leading-9 text-muted-foreground">{box.urdu}</Urdu> : null}
-      </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[12px] text-muted-foreground">{box.range || "Masala"}</span>
-        <Badge variant="outline" className="shrink-0">Coming next</Badge>
-      </div>
-    </div>
-  );
-}
-
-function Library() {
-  const [tab, setTab] = React.useState("all");
-  const [all, setAll] = React.useState(false);
-  const rows = (tab === "all" ? BRANDS : BRANDS.filter((b) => b.id === tab))
-    .flatMap((b) => b.boxes.map((box) => ({ box, brand: b.name })))
-    .sort((a, b) => (a.box.status === "works" ? -1 : b.box.status === "works" ? 1 : 0));
-  const LIMIT = 11;
-  const shown = all ? rows : rows.slice(0, LIMIT);
-  const brand = BRANDS.find((b) => b.id === tab);
-  return (
-    <section id="boxes" className="scroll-mt-20 bg-card/60">
-      <div className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
-        <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-xl">
-            <Label>The library</Label>
-            <h2 className="mt-4 text-[36px] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[48px]">Every box in the cupboard.</h2>
-            <p className="mt-5 text-[17px] leading-7 text-muted-foreground">
-              {TOTAL_BOXES} boxes from {BRANDS.length} brands, listed so you can see where this is going. One works today. Each new box needs its front photographed and its recipe checked, so they're added one at a time.
-            </p>
-          </div>
-        </Reveal>
-
-        <Tabs value={tab} onValueChange={(v) => { setTab(v); setAll(false); }} className="mt-10">
-          <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-            <TabsList>
-              <TabsTrigger value="all">All <span className="ml-1.5 tabular-nums text-muted-foreground">{TOTAL_BOXES}</span></TabsTrigger>
-              {BRANDS.map((b) => (
-                <TabsTrigger key={b.id} value={b.id}>{b.name} <span className="ml-1.5 tabular-nums text-muted-foreground">{b.boxes.length}{b.complete ? "" : "+"}</span></TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-        </Tabs>
-        <p className="mt-4 min-h-5 text-[13px] text-muted-foreground">
-          {brand ? `Source: ${brand.source}` : ""}
-        </p>
-
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-6">
-          {shown.map(({ box, brand }) => <BoxCard key={brand + box.name} box={box} brand={brand} />)}
-          {!all && rows.length > LIMIT ? (
-            <button onClick={() => setAll(true)} className="flex aspect-[4.4/6.3] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-input text-center hover:bg-accent">
-              <span className="text-[28px] font-extrabold tabular-nums">+{rows.length - LIMIT}</span>
-              <span className="text-sm font-semibold">Show all</span>
-            </button>
-          ) : null}
-        </div>
       </div>
     </section>
   );
@@ -254,7 +174,7 @@ function Home({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) 
         <Hero s={s} set={set} onStart={openScanner} onRecipe={() => go("recipe")} />
         <Stats />
         <HowItWorks />
-        <Library />
+        <Library onScan={openScanner} />
         <CompareSection onTry={() => go("recipe/1")} />
       </main>
       <Footer />
