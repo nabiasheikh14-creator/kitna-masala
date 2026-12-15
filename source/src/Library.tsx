@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "./ui/utils";
 import { BRANDS, TOTAL_BOXES, type Box } from "./data";
+import { Shelves } from "./Shelves";
 
 type Row = { box: Box; brand: string; n: number };
 
@@ -85,24 +86,15 @@ export function Library({ onScan }: { onScan: () => void }) {
 
   return (
     <section id="boxes" className="relative scroll-mt-16 border-t border-border">
-      <div className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
-        <div ref={head} className={cn("km-head grid gap-8 md:grid-cols-[1fr_auto] md:items-end", headOn && "km-in")}>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-ink">The pantry</p>
-            <h2 className="mt-4 text-[40px] font-extrabold leading-[1.02] tracking-[-0.035em] md:text-[64px]">
-              Every box, <span className="text-muted-foreground">one at a time.</span>
-            </h2>
-            <p className="mt-5 max-w-lg text-[17px] leading-7 text-muted-foreground">
-              Biryani works today. The rest of the pantry is next, box by box.
-            </p>
-          </div>
-          <p className="text-[96px] font-extrabold leading-[0.8] tracking-[-0.05em] tabular-nums md:text-[160px]">
-            {TOTAL_BOXES}<span className="ml-2 align-top text-[14px] font-bold tracking-normal text-muted-foreground md:text-[16px]">boxes</span>
-          </p>
+      <Shelves onScan={onScan} />
+      <div className="mx-auto max-w-6xl px-5 pb-24 pt-8 md:px-8 md:pb-32">
+        <div ref={head} className={cn("km-head", headOn && "km-in")}>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-ink">The full list</p>
+          <p className="mt-3 max-w-lg text-[17px] leading-7 text-muted-foreground">Biryani works today. The rest of the pantry is next, box by box.</p>
         </div>
 
         {/* brands, as words */}
-        <div role="tablist" aria-label="Brand" className="-mx-5 mt-12 flex items-baseline gap-x-7 overflow-x-auto whitespace-nowrap border-b border-border px-5 pb-4 [scrollbar-width:none] md:mx-0 md:gap-x-8 md:overflow-visible md:px-0">
+        <div role="tablist" aria-label="Brand" className="-mx-5 mt-8 flex items-baseline gap-x-7 overflow-x-auto whitespace-nowrap border-b border-border px-5 pb-4 [scrollbar-width:none] md:mx-0 md:gap-x-8 md:overflow-visible md:px-0">
           {[{ id: "all", name: "All brands", count: TOTAL_BOXES, plus: false }, ...BRANDS.map((b) => ({ id: b.id, name: b.name, count: b.boxes.length, plus: !b.complete }))].map((b) => (
             <button
               key={b.id} role="tab" aria-selected={tab === b.id}

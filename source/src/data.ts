@@ -185,5 +185,26 @@ export const BRANDS: Brand[] = [
   },
 ];
 
+/* Urdu names for the boxes that don't carry one above */
+const UR: Record<string, string> = {
+  Quorma: "قورمہ", Karahi: "کڑاہی", Nihari: "نہاری", "Bombay Biryani": "بمبئی بریانی", "Achar Gosht": "اچار گوشت",
+  "Sindhi Biryani": "سندھی بریانی", Pulao: "پلاؤ", Biryani: "بریانی", "Pulao Biryani": "پلاؤ بریانی", "White Biryani": "وائٹ بریانی",
+  "Kabuli Pulao": "کابلی پلاؤ", "Fish Biryani": "فش بریانی", "Chicken Jalfrezi": "چکن جلفریزی", Qeema: "قیمہ", "White Karahi": "وائٹ کڑاہی",
+  Kaleji: "کلیجی", "Makhni Handi": "مکھنی ہانڈی", "Balochi Tikka": "بلوچی تکہ", "Tawa Chicken": "توا چکن", Paya: "پائے",
+  "Curry Powder": "کری پاؤڈر", Murghi: "مرغی", Kofta: "کوفتہ", "White Quorma": "وائٹ قورمہ", "Murgh Cholay": "مرغ چھولے",
+  "Tikka Boti": "تکہ بوٹی", "Seekh Kabab": "سیخ کباب", "Chicken Tandoori": "چکن تندوری", "Chicken Tikka": "چکن تکہ",
+  "Bihari Kabab": "بہاری کباب", "Malai Boti": "ملائی بوٹی", "BBQ Masala": "باربی کیو مصالحہ", Fish: "مچھلی", "Shami Kabab": "شامی کباب",
+  Broast: "بروسٹ", "Chapli Kabab": "چپلی کباب", "Fried Chops": "فرائیڈ چانپ", "Lahori Fish": "لاہوری مچھلی",
+  "Quick Cook Haleem": "کوئیک حلیم", Haleem: "حلیم", "Daighi Danedar Haleem": "دیگی دانے دار حلیم", Sabzi: "سبزی", Daal: "دال",
+  "Meat Tenderizer": "گوشت گلانے کا پاؤڈر", "Biryani Masala": "بریانی مصالحہ", "Tandoori Masala": "تندوری مصالحہ",
+  "Fish Masala": "فش مصالحہ", "Qorma Masala": "قورمہ مصالحہ", "Haleem Masala": "حلیم مصالحہ", "Qeema Masala": "قیمہ مصالحہ",
+  "Chicken Mutton Masala": "چکن مٹن مصالحہ", "Seven Spices": "سات مصالحے",
+};
+for (const b of BRANDS) for (const x of b.boxes) {
+  if (x.urdu) continue;
+  const kk = x.name.replace(/^Karachi Khaas /, "");
+  if (UR[kk]) x.urdu = (kk !== x.name ? "کراچی خاص " : "") + UR[kk];
+}
+
 export const TOTAL_BOXES = BRANDS.reduce((n, b) => n + b.boxes.length, 0);
 export const WORKING = BRANDS.flatMap((b) => b.boxes.filter((x) => x.status === "works").map((x) => ({ brand: b.name, ...x })));
