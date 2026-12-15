@@ -160,6 +160,7 @@ function Footer() {
         <Logo className="h-20 shrink-0 md:h-28" />
         <p className="max-w-md text-[14px] leading-6 text-muted-foreground">
           A student concept by Nabia Shaikh Nadeem. Not affiliated with Shan Foods, National Foods or Mehran. Brand names are used only to say which box the app reads.
+          <span className="mt-2 block text-[12px] leading-5">Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Box photo of Shan Special Bombay Biryani by the author.</span>
         </p>
       </div>
     </footer>

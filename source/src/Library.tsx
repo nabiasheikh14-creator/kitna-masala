@@ -36,12 +36,12 @@ function BoxCard({ box, brand, onScan }: { box: Box; brand: string; onScan: () =
   }
   if (photo) {
     return (
-      <div className="km-card group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg bg-card" title={`${brand} ${box.name}: coming next`}>
+      <div className="km-card group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg border border-border bg-card" title={`${brand} ${box.name}: coming next`}>
         <img src={photo} alt={`${brand} ${box.name}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)}
-          className="absolute inset-0 h-full w-full object-cover opacity-60 grayscale transition duration-500 group-hover:opacity-90" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/80 to-transparent p-2.5 pt-8">
-          <p className="text-[12px] font-bold leading-4 md:text-[14px]">{box.name}</p>
-          <p className="text-[10px] font-semibold text-muted-foreground">Coming next</p>
+          className="absolute inset-x-0 top-0 h-[74%] w-full object-contain p-2 opacity-55 grayscale transition duration-500 group-hover:opacity-85 md:p-3" />
+        <div className="absolute inset-x-0 bottom-0 p-2.5 md:p-3">
+          <p className="truncate text-[12px] font-bold leading-4 md:text-[14px] md:leading-5">{box.name}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground md:text-[11px]">{brand} · Coming next</p>
         </div>
       </div>
     );
