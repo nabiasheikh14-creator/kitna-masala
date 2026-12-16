@@ -380,8 +380,8 @@ function VideoStill({ at }: { at: number }) {
   React.useEffect(() => {
     const el = box.current!;
     const fit = () => {
-      // Cover the panel, then a little more so YouTube's title bar sits outside it
-      const k = Math.max(el.clientWidth / 9, el.clientHeight / 16) * 1.18;
+      // Cover the panel and push the bottom fifth (YouTube's title, channel and progress bar) below it
+      const k = Math.max(el.clientWidth / 9, el.clientHeight / 0.8 / 16);
       setSize({ w: Math.ceil(9 * k), h: Math.ceil(16 * k) });
     };
     fit();
@@ -404,7 +404,8 @@ function VideoStill({ at }: { at: number }) {
           onReady: (e: any) => { e.target.mute(); e.target.seekTo(at, true); e.target.playVideo(); },
           // A frame only shows once the video has played, so play, then hold it
           onStateChange: (e: any) => {
-            if (e.data === YT.PlayerState.PLAYING) { e.target.pauseVideo(); e.target.seekTo(at, true); setTimeout(() => !gone && setHeld(true), 350); }
+            if (e.data === YT.PlayerState.PLAYING) { e.target.pauseVideo(); e.target.seekTo(at, true); }
+            if (e.data === YT.PlayerState.PAUSED) setTimeout(() => !gone && setHeld(true), 600);
           },
           onError: () => setFailed(true),
         },
@@ -419,7 +420,7 @@ function VideoStill({ at }: { at: number }) {
         <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm opacity-80">The picture didn't load. Check your connection.</p>
       ) : (
         <>
-          <div className={cn("km-yt pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 transition-opacity duration-300", held ? "opacity-100" : "opacity-0")} style={{ width: size.w, height: size.h }}>
+          <div className={cn("km-yt pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 transition-opacity duration-300", held ? "opacity-100" : "opacity-0")} style={{ width: size.w, height: size.h }}>
             <div ref={slot} />
           </div>
           {held ? null : <div className="absolute inset-x-6 top-1/2 h-1 overflow-hidden rounded-full bg-background/15" aria-hidden><div className="km-indeterminate h-full w-1/3 rounded-full bg-brand" /></div>}
