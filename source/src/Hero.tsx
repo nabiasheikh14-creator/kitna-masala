@@ -18,7 +18,7 @@ function DesktopQR() {
     return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
   }, []);
   return (
-    <div className="km-rise mt-8 hidden items-center gap-4 md:flex" style={{ ["--d" as any]: "820ms" }}>
+    <div className="km-rise mx-auto mt-8 hidden w-fit flex-col items-center gap-3 md:flex" style={{ ["--d" as any]: "820ms" }}>
       <div className="size-[88px] shrink-0 rounded-md bg-[#FBF6E9] p-2 [&_path]:fill-[#2E1512] [&_rect]:fill-transparent" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
       <p className="max-w-[16rem] text-[14px] leading-5 opacity-80"><span className="font-bold opacity-100">On a laptop?</span> Scan this with your phone. The camera works best pointed at the box on your counter.</p>
     </div>
@@ -204,24 +204,24 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
       <Tiles />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-primary to-transparent" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-28 md:grid-cols-[1.08fr_1fr] md:gap-10 md:px-8 md:pb-28 md:pt-36">
-        <div>
+      <div className="relative mx-auto grid max-w-6xl items-center justify-items-center gap-14 px-5 pb-20 pt-28 text-center md:gap-16 md:px-8 md:pb-28 md:pt-36">
+        <div className="flex flex-col items-center">
           <h1 className="text-[54px] font-extrabold leading-[0.96] tracking-[-0.04em] sm:text-[72px] lg:text-[92px]">
             <span className="km-line"><span style={{ ["--d" as any]: "180ms" }}>Kitna</span></span>{" "}
             <span className="km-line"><span style={{ ["--d" as any]: "260ms" }}>masala?</span></span>
             <br />
             <span className="km-line"><span className="text-brand" style={{ ["--d" as any]: "380ms" }}>Bas itna.</span></span>
           </h1>
-          <p className="km-rise mt-6 max-w-[30rem] text-[17px] leading-7 opacity-80" style={{ ["--d" as any]: "600ms" }}>
+          <p className="km-rise mx-auto mt-6 max-w-[32rem] text-[17px] leading-7 opacity-80" style={{ ["--d" as any]: "600ms" }}>
             Ammi never measured. She'd tip the packet, look at the pot, and tip a little more. If you're cooking for two, far from her kitchen, point your phone at the box and it'll show you where to stop.
           </p>
-          <div className="km-rise mt-9 grid grid-cols-2 gap-2 sm:flex sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
+          <div className="km-rise mt-9 grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:justify-center sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
             <Button variant="brand" size="lg" onClick={onStart} className="px-4 sm:px-6"><Camera /> Start camera</Button>
             <Button size="lg" onClick={onRecipe} className="border border-primary-foreground/30 bg-transparent px-4 text-primary-foreground hover:bg-primary-foreground/10 sm:px-6">
               See the recipe
             </Button>
           </div>
-          <p className="km-rise mt-4 max-w-[30rem] text-[13.5px] leading-5 opacity-70" style={{ ["--d" as any]: "760ms" }}>
+          <p className="km-rise mx-auto mt-4 max-w-[30rem] text-[13.5px] leading-5 opacity-70" style={{ ["--d" as any]: "760ms" }}>
             Works with the <strong className="font-bold opacity-100">Shan Special Bombay Biryani</strong> box for now, in your phone's browser. No app to download.
           </p>
           <DesktopQR />
@@ -235,7 +235,7 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
               <div className="km-lace">
                 <div className="km-lace-in px-6 pb-6 pt-5 text-foreground">
                   <div className="mx-auto mt-2 w-[62%]"><Sachet value={m.value} /></div>
-                  <div className="mt-4 flex items-end justify-between gap-3 border-t border-foreground/15 pt-4">
+                  <div className="mt-4 flex justify-center border-t border-foreground/15 pt-4 text-center">
                     <div aria-live="polite">
                       <p key={m.fraction} className="km-tick text-[52px] font-extrabold leading-none tracking-[-0.02em]"><Frac num={m.num} den={m.den} /></p>
                       <p className="mt-1 text-[13px] font-semibold text-muted-foreground">sachet · about {m.grams} g</p>

@@ -87,7 +87,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
           style={{ background: `radial-gradient(circle, rgba(249,96,21,${0.1 + t * 0.18}), transparent 65%)` }} />
 
         <div className="relative mx-auto w-full max-w-6xl px-5 pt-[76px] md:px-8 md:pt-24">
-          <h2 className="max-w-2xl text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
+          <h2 className="mx-auto max-w-2xl text-center text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
             “Bhuno until the oil separates.” <span className="text-brand">Okay, but what does that look like?</span>
           </h2>
         </div>
@@ -129,7 +129,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
 
           <div className="flex min-w-0 flex-1 flex-col gap-3 md:w-[300px] md:flex-none md:gap-4">
             <CalloutBox boxRef={box} step={n + 1} onPick={(i) => scrollToPart(ref.current, i, NOTES.length)} kicker={`${n + 1} of ${NOTES.length}`} total={NOTES.length} title={note.t} body={note.d} tone="cream" />
-            <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+            <div className="flex flex-col items-center gap-2 md:flex-row md:justify-center md:gap-3">
               <Button variant="brand" onClick={onTry} className="h-11 max-md:px-3 max-md:text-[13px]">Try it on a step <ArrowRight /></Button>
               <span className={cn("whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-extrabold transition-colors duration-500 md:hidden",
                 match ? "bg-brand text-brand-foreground" : "bg-[#F3E8CC] text-foreground")}>{match ? "They match ✓" : `Not yet · ${mins} min`}</span>

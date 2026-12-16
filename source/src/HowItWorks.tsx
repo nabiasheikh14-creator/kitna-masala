@@ -155,8 +155,8 @@ export function HowItWorks() {
     <section id="how" ref={ref} className="km-how relative h-[230svh]">
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-[76px] md:pt-24">
         <div className="mx-auto w-full max-w-6xl px-5 md:px-8">
-          <h2 className="max-w-2xl text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
-            Ammi would just say <span className="text-brand-ink">“andaza se.”</span> Here it is with numbers.
+          <h2 className="mx-auto max-w-2xl text-center text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
+            Ammi would just say <span className="text-brand-ink">“andaza&nbsp;se.”</span> Here it is with numbers.
           </h2>
         </div>
 

@@ -54,9 +54,9 @@ export function CalloutBox({ step, title, body, total, tone = "ink", className, 
   return (
     <div ref={boxRef} className={cn("relative z-10 rounded-md border px-3 py-3 md:px-4 md:py-3.5",
       tone === "ink" ? "border-foreground/80 bg-card text-foreground" : "border-primary-foreground/50 bg-primary text-primary-foreground", className)}>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-center gap-2">
         <p className="text-[12px] font-extrabold md:text-[13px]">{kicker ?? `Step ${step}`}</p>
-        <div className="-my-3 -mr-2 flex">
+        <div className="-my-3 flex">
           {Array.from({ length: total }, (_, i) => (
             <button key={i} type="button" onClick={() => onPick?.(i)} aria-label={`Show ${kicker ? "note" : "step"} ${i + 1}`} aria-current={i + 1 === step ? "step" : undefined}
               className="flex h-11 w-6 items-center justify-center md:w-7">
@@ -65,7 +65,7 @@ export function CalloutBox({ step, title, body, total, tone = "ink", className, 
           ))}
         </div>
       </div>
-      <div key={step} className="km-tick">
+      <div key={step} className="km-tick text-center">
         <p className="mt-1.5 text-[16px] font-extrabold leading-5 tracking-[-0.015em] md:text-[19px] md:leading-6">{title}</p>
         <p className={cn("mt-1 text-[13px] leading-[19px] md:text-[14.5px] md:leading-[22px]", tone === "ink" ? "text-muted-foreground" : "opacity-70")}>{body}</p>
       </div>

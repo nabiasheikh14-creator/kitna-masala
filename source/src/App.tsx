@@ -168,9 +168,9 @@ function Nav() {
 function Footer() {
   return (
     <footer className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-      <div className="flex flex-col gap-6 border-t border-border pt-10 sm:flex-row sm:items-center sm:gap-10">
+      <div className="flex flex-col items-center gap-6 border-t border-border pt-10 text-center">
         <Logo className="h-20 shrink-0 md:h-28" />
-        <p className="max-w-md text-[14px] leading-6 text-muted-foreground">
+        <p className="mx-auto max-w-md text-[14px] leading-6 text-muted-foreground">
           A student concept by Nabia Shaikh Nadeem. Not affiliated with Shan Foods, National Foods or Mehran. Brand names are used only to say which box the app reads.
           <span className="mt-2 block text-[12px] leading-5">Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Box photo of Shan Special Bombay Biryani by the author. Cooking stills in Compare your pot © <a className="underline underline-offset-2" href="https://www.youtube.com/shorts/Im_DavKuvps" target="_blank" rel="noopener">Sweety's Home Cooking</a>, used with her permission.</span>
         </p>

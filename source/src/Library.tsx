@@ -21,21 +21,21 @@ function BoxCard({ box, brand, onScan, soon }: { box: Box; brand: string; onScan
 
   if (works) {
     return (
-      <button onClick={onScan} className="km-card group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg text-left outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring">
+      <button onClick={onScan} className="km-card group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg text-center outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring">
         <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/20 to-transparent" />
-        <div className="absolute inset-x-0 top-0 p-2.5 md:p-3"><Badge variant="brand">Works now</Badge></div>
+        <div className="absolute inset-x-0 top-0 flex justify-center p-2.5 md:p-3"><Badge variant="brand">Works now</Badge></div>
         <div className="absolute inset-x-0 bottom-0 p-2.5 text-background md:p-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] opacity-80 md:text-[11px]">{brand}</p>
           <p className="mt-0.5 text-[13px] font-bold leading-4 md:text-[16px] md:leading-5">{box.name}</p>
-          <p className="mt-1.5 flex items-center gap-1 text-[12px] font-semibold md:text-[13px]">Scan it <ArrowRight className="size-3.5" /></p>
+          <p className="mt-1.5 flex items-center justify-center gap-1 text-[12px] font-semibold md:text-[13px]">Scan it <ArrowRight className="size-3.5" /></p>
         </div>
       </button>
     );
   }
   if (photo) {
     return (
-      <button onClick={() => soon(`${brand} ${box.name}`)} className="km-card km-soon group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg border border-border bg-card text-left" aria-label={`${brand} ${box.name}, coming next`}>
+      <button onClick={() => soon(`${brand} ${box.name}`)} className="km-card km-soon group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg border border-border bg-card text-center" aria-label={`${brand} ${box.name}, coming next`}>
         <img src={photo} alt={`${brand} ${box.name}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)}
           className="absolute inset-x-0 top-0 h-[60%] w-full object-contain p-1.5 opacity-55 md:h-[74%] grayscale transition duration-500 group-hover:opacity-85 md:p-3" />
         <div className="absolute inset-x-0 bottom-0 p-2.5 md:p-3">
@@ -46,14 +46,13 @@ function BoxCard({ box, brand, onScan, soon }: { box: Box; brand: string; onScan
     );
   }
   return (
-    <button onClick={() => soon(`${brand} ${box.name}`)} aria-label={`${brand} ${box.name}, coming next`} className="km-card km-soon flex aspect-[4.4/6.3] w-full flex-col justify-between rounded-lg border border-border bg-card p-2.5 text-left md:p-3">
+    <button onClick={() => soon(`${brand} ${box.name}`)} aria-label={`${brand} ${box.name}, coming next`} className="km-card km-soon flex aspect-[4.4/6.3] w-full flex-col justify-between rounded-lg border border-border bg-card p-2.5 text-center md:p-3">
       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground md:text-[11px]">{brand}</p>
       <div>
         <p className="text-[13px] font-bold leading-4 tracking-[-0.005em] md:text-[16px] md:leading-5">{box.name}</p>
-        {box.urdu ? <p dir="rtl" lang="ur" className="mt-1 text-right font-urdu text-[14px] leading-7 text-muted-foreground md:text-[17px] md:leading-9">{box.urdu}</p> : null}
+        {box.urdu ? <p dir="rtl" lang="ur" className="mt-1 text-center font-urdu text-[14px] leading-7 text-muted-foreground md:text-[17px] md:leading-9">{box.urdu}</p> : null}
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="hidden truncate text-[12px] text-muted-foreground md:inline">{box.range || "Masala"}</span>
+      <div className="flex items-center justify-center">
         <Badge variant="outline" className="shrink-0 max-md:px-1.5 max-md:text-[10px]">Coming next</Badge>
       </div>
     </button>
@@ -104,7 +103,7 @@ export function Library({ onScan }: { onScan: () => void }) {
   return (
     <section id="boxes" className="km-pantry relative scroll-mt-16">
       <div className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
-        <div className="max-w-xl">
+        <div className="mx-auto max-w-xl text-center">
           <h2 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">Every box in the pantry.</h2>
           <p className="mt-5 text-[17px] leading-7 text-muted-foreground">
             <strong className="font-bold text-foreground">1 of {TOTAL_BOXES} boxes works today:</strong> Shan Special Bombay Biryani. The rest are lined up behind it, and get added one box at a time.
@@ -113,7 +112,7 @@ export function Library({ onScan }: { onScan: () => void }) {
 
         {/* brand filter: plain toggle buttons (there are no separate tab panels) */}
         <div className="-mx-5 mt-10 overflow-x-auto px-5 md:mx-0 md:px-0">
-          <div role="group" aria-label="Filter by brand" className="inline-flex gap-1 border-b border-border">
+          <div role="group" aria-label="Filter by brand" className="mx-auto flex w-max gap-1 border-b border-border">
             {[{ id: "all", name: "All", n: `${TOTAL_BOXES}` }, ...BRANDS.map((b) => ({ id: b.id, name: b.name, n: `${b.boxes.length}${b.complete ? "" : "+"}` }))].map((b) => (
               <button key={b.id} aria-pressed={tab === b.id} onClick={() => { setTab(b.id); setAll(false); }}
                 className={cn("relative h-11 shrink-0 whitespace-nowrap px-3 text-[15px] font-semibold transition-colors",
@@ -124,7 +123,7 @@ export function Library({ onScan }: { onScan: () => void }) {
             ))}
           </div>
         </div>
-        <p className="mt-4 min-h-5 text-[13px] text-muted-foreground">{brand ? `Source: ${brand.source}` : ""}</p>
+        <p className="mt-4 min-h-5 text-center text-[13px] text-muted-foreground">{brand ? `Source: ${brand.source}` : ""}</p>
 
         <div key={tab + cols + String(all)} className="mt-8 flex flex-col gap-10 md:gap-14">
           {shelves.map((row, i) => (
@@ -138,7 +137,7 @@ export function Library({ onScan }: { onScan: () => void }) {
       </div>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-5">
         {note ? (
-          <div className="km-tick pointer-events-auto max-w-sm rounded-md bg-foreground px-4 py-3 text-background shadow-xl">
+          <div className="km-tick pointer-events-auto max-w-sm rounded-md bg-foreground px-4 py-3 text-center text-background shadow-xl">
             <p className="text-[14px] font-bold">{note} is coming next</p>
             <p className="text-[13px] leading-[18px] opacity-80">Today the camera knows one box, Shan Special Bombay Biryani, and its recipe works without the box too.</p>
           </div>
