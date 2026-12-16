@@ -52,7 +52,7 @@ export function steps(f: number): Step[] {
     {
       title: "Onions, then tomatoes",
       ur: "پیاز سنہری کریں، پھر ٹماٹر ڈال کر بھونیں",
-      body: "Heat the oil and fry the onions until golden. Add the tomatoes and keep frying until the oil separates.",
+      body: "Heat the **oil** and fry the **onions until golden**. Add the **tomatoes** and keep frying **until the oil separates**.",
       look: "Deep golden onions, and oil shining at the edges of the pan.",
       tip: "",
       ref: "refs/step1.jpg",
@@ -61,7 +61,7 @@ export function steps(f: number): Step[] {
     {
       title: "Meat and masala",
       ur: "گوشت اور مصالحہ ڈال کر گلنے تک پکائیں",
-      body: `Add the meat, garlic, ginger, yogurt, potatoes and your masala. Stir-fry for 10 minutes. Add water (chicken ${cups(2 * f)}, beef or lamb ${cups(4 * f)}), cover and cook on low until the meat is tender. Then turn the heat up and stir until the oil separates.`,
+      body: `Add the **meat, garlic, ginger, yogurt, potatoes** and **your masala**. Stir-fry for **10 minutes**. Add water (chicken **${cups(2 * f)}**, beef or lamb **${cups(4 * f)}**), cover and cook **on low until the meat is tender**. Then turn the heat up and stir **until the oil separates**.`,
       look: "Meat soft when pressed, a thick masala, oil sitting on top.",
       tip: "",
       ref: "refs/step2.jpg",
@@ -72,7 +72,7 @@ export function steps(f: number): Step[] {
     {
       title: "Boil the rice",
       ur: "چاول نمک والے پانی میں تین چوتھائی ابالیں",
-      body: `In a separate pot, boil ${Math.max(1, Math.round(3 * f * 2) / 2)} L of water with ${Math.max(1, Math.round(9 * f))} tsp salt. Add the soaked rice and boil until three-quarters cooked. Drain well.`,
+      body: `In a separate pot, boil **${Math.max(1, Math.round(3 * f * 2) / 2)} L of water** with **${Math.max(1, Math.round(9 * f))} tsp salt**. Add the **soaked rice** and boil **until three-quarters cooked**. **Drain well.**`,
       look: "Pinch a grain: soft outside, a small hard white centre.",
       tip: "",
       ref: "refs/step3.jpg",
@@ -81,7 +81,7 @@ export function steps(f: number): Step[] {
     {
       title: "Layer and dum",
       ur: "تہہ لگا کر ہلکی آنچ پر دم دیں",
-      body: "Spread half the rice in the pot, pour the meat over it, then top with the rest of the rice. Cover and cook on low for 5 to 10 minutes. Mix gently before serving.",
+      body: "Spread **half the rice** in the pot, pour **the meat** over it, then top with **the rest of the rice**. Cover and cook **on low for 5 to 10 minutes**. **Mix gently** before serving.",
       look: "Steam rising, every grain soft and separate.",
       tip: "",
       ref: "refs/step4.jpg",

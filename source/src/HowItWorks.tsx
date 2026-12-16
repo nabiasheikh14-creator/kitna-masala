@@ -87,7 +87,7 @@ function ScreenCook({ on }: { on: boolean }) {
       </div>
       <p className="mt-4 text-[8px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Step 2</p>
       <p className="mt-1 text-[19px] font-extrabold leading-[1.1] tracking-[-0.02em]">Meat and masala</p>
-      <p className="mt-2 text-[10px] leading-[15px]">Add the meat, garlic, ginger, yogurt, potatoes and your masala. Stir-fry for 10 minutes.</p>
+      <p className="mt-2 text-[10px] leading-[15px] text-foreground/85">Add the <b className="font-bold text-foreground">meat, garlic, ginger, yogurt, potatoes</b> and <b className="font-bold text-foreground">your masala</b>. Stir-fry for <b className="font-bold text-foreground">10 minutes</b>.</p>
       <div className="mt-3 flex items-center justify-between rounded-md border border-border bg-[#FBF6E9] px-3 py-2">
         <div>
           <p className="text-[7px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Stir-fry</p>

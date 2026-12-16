@@ -90,6 +90,11 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
   return <div ref={ref} style={{ transitionDelay: `${delay}ms` }} className={cn("km-reveal", shown && "km-in", className)}>{children}</div>;
 }
 
+/** Step text with **bold** for what you need to catch at a glance. */
+function Rich({ text }: { text: string }) {
+  return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-bold text-foreground">{part}</strong> : part))}</>;
+}
+
 /** Two clear choices, one always selected: the box's own heat, or half the masala. */
 function SpiceSwitch({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) {
   return (
@@ -519,7 +524,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
             <Label>Step {page}</Label>
             <h1 className="mt-2 text-[32px] font-extrabold leading-[1.08] tracking-[-0.025em]">{step.title}</h1>
             <Urdu className="mt-1 text-[20px] leading-10 text-muted-foreground">{step.ur}</Urdu>
-            <p className="mt-5 text-[18px] leading-8">{step.body}</p>
+            <p className="mt-5 text-[18px] leading-8 text-foreground/85"><Rich text={step.body} /></p>
             {step.timer ? <div className="mt-6"><StepTimer key={page} seconds={step.timer} label={step.timerLabel || "Timer"} /></div> : null}
             <Alert variant="lookFor" className="mt-4">
               <AlertTitle>Look for</AlertTitle>
