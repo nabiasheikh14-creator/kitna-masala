@@ -179,8 +179,11 @@ function Footer() {
         <Logo className="h-20 shrink-0 md:h-28" />
         <p className="mx-auto max-w-md text-[14px] leading-6 text-muted-foreground">
           A student concept by Nabia Shaikh Nadeem. Not affiliated with Shan Foods, National Foods or Mehran. Brand names are used only to say which box the app reads.
-          <span className="mt-2 block text-[12px] leading-5">Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Box photo of Shan Special Bombay Biryani by the author. Cooking stills in Compare your pot © <a className="underline underline-offset-2" href="https://www.youtube.com/shorts/Im_DavKuvps" target="_blank" rel="noopener">Sweety's Home Cooking</a>, used with her permission.</span>
         </p>
+        <details className="-mt-4 max-w-md text-[12px] leading-5 text-muted-foreground">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center underline-offset-2 hover:underline">Photo credits</summary>
+          <p className="pb-2">Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Box photo of Shan Special Bombay Biryani by the author. Cooking stills in Compare your pot © <a className="underline underline-offset-2" href="https://www.youtube.com/shorts/Im_DavKuvps" target="_blank" rel="noopener">Sweety's Home Cooking</a>, used with her permission. Ingredient and step photos from Unsplash, credited on the recipe.</p>
+        </details>
       </div>
     </footer>
   );
