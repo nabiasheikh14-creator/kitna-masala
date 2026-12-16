@@ -1,8 +1,8 @@
 /* Kitna Masala? — generated from tokens.json */
-@font-face { font-family: "Nunito Sans"; src: url("fonts/NunitoSans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Nunito Sans"; src: url("fonts/NunitoSans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Nunito Sans"; src: url("fonts/NunitoSans-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Nunito Sans"; src: url("fonts/NunitoSans-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Adventor"; src: url("fonts/TeXGyreAdventor-regular.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Adventor"; src: url("fonts/TeXGyreAdventor-bold.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Adventor"; src: url("fonts/TeXGyreAdventor-italic.woff2") format("woff2"); font-weight: 300 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Adventor"; src: url("fonts/TeXGyreAdventor-bolditalic.woff2") format("woff2"); font-weight: 600 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Gulzar"; src: url("fonts/Gulzar-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 :root, [data-theme="light"] {
   --background: #F3E8CC;
@@ -52,8 +52,8 @@
   --radius-lg: 10px;
   --radius-xl: 16px;
   --radius-full: 9999px;
-  --font-display: "Nunito Sans", system-ui, sans-serif;
-  --font-sans: "Nunito Sans", system-ui, sans-serif;
+  --font-display: "Adventor", "Century Gothic", system-ui, sans-serif;
+  --font-sans: "Adventor", "Century Gothic", system-ui, sans-serif;
   --font-urdu: "Gulzar", "Noto Nastaliq Urdu", serif;
 }
 .display { font-family: var(--font-display); font-size: 44px; line-height: 46px; font-weight: 800; letter-spacing: -0.02em; }

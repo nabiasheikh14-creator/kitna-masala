@@ -109,7 +109,7 @@ const C = { ink: "#2E1512", cream: "#F3E8CC", paper: "#FBF6E9", carrot: "#F96015
 /** "2/3 sachet", centred: a small numerator, slash and denominator in the same font,
     so every fraction has the same width rhythm. */
 function drawAmount(ctx: CanvasRenderingContext2D, whole: number, num: number, den: number, cx: number, base: number, size: number) {
-  const F = (px: number, w = 800) => `${w} ${px}px 'Nunito Sans', sans-serif`;
+  const F = (px: number, w = 800) => `${w} ${px}px Adventor, sans-serif`;
   const small = Math.round(size * 0.58);
   const parts: { t: string; font: string; dy: number }[] = [];
   if (whole) parts.push({ t: String(whole), font: F(size), dy: 0 });
@@ -166,12 +166,12 @@ export function drawOverlay(s: Settings) {
   ctx.fillStyle = C.paper; rr(ctx, bx, by, bw, bh, 18); ctx.fill();
   ctx.textAlign = "center";
   ctx.fillStyle = "#A9380B";
-  ctx.font = "800 24px 'Nunito Sans', sans-serif";
+  ctx.font = "800 24px Adventor, sans-serif";
   ctx.fillText("B A S   I T N A", W / 2, by + bh * 0.2);
   ctx.fillStyle = C.ink;
   drawAmount(ctx, m.whole, m.num, m.den, W / 2, by + bh * 0.52, 84);
   ctx.fillStyle = C.muted;
-  ctx.font = "600 28px 'Nunito Sans', sans-serif";
+  ctx.font = "600 28px Adventor, sans-serif";
   ctx.fillText(`About ${m.grams} g · for ${s.serves}${s.spice === "mild" ? " · mild" : ""}`, W / 2, by + bh * 0.7);
   if (s.urdu) {
   ctx.fillStyle = C.ink; ctx.direction = "rtl";
