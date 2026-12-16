@@ -4,7 +4,6 @@
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "./ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
 import { cn } from "./ui/utils";
 import { BRANDS, TOTAL_BOXES, type Box } from "./data";
 
@@ -15,7 +14,7 @@ function useCols() {
   return c;
 }
 
-function BoxCard({ box, brand, onScan }: { box: Box; brand: string; onScan: () => void }) {
+function BoxCard({ box, brand, onScan, soon }: { box: Box; brand: string; onScan: () => void; soon: (name: string) => void }) {
   const works = box.status === "works";
   const [broken, setBroken] = React.useState(false);
   const photo = works ? "img/shan-bombay-biryani.jpg" : !broken ? box.img : undefined;
@@ -36,18 +35,18 @@ function BoxCard({ box, brand, onScan }: { box: Box; brand: string; onScan: () =
   }
   if (photo) {
     return (
-      <div className="km-card group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg border border-border bg-card" title={`${brand} ${box.name}: coming next`}>
+      <button onClick={() => soon(`${brand} ${box.name}`)} className="km-card km-soon group relative aspect-[4.4/6.3] w-full overflow-hidden rounded-lg border border-border bg-card text-left" aria-label={`${brand} ${box.name}, coming next`}>
         <img src={photo} alt={`${brand} ${box.name}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)}
           className="absolute inset-x-0 top-0 h-[60%] w-full object-contain p-1.5 opacity-55 md:h-[74%] grayscale transition duration-500 group-hover:opacity-85 md:p-3" />
         <div className="absolute inset-x-0 bottom-0 p-2.5 md:p-3">
           <p className="line-clamp-2 text-[11.5px] font-bold leading-[14px] md:line-clamp-1 md:text-[14px] md:leading-5">{box.name}</p>
           <p className="truncate text-[9px] font-semibold uppercase tracking-[0.08em] text-muted-foreground md:text-[11px] md:tracking-[0.1em]"><span className="hidden md:inline">{brand} · </span>Coming next</p>
         </div>
-      </div>
+      </button>
     );
   }
   return (
-    <div className="km-card flex aspect-[4.4/6.3] w-full flex-col justify-between rounded-lg border border-border bg-card p-2.5 md:p-3">
+    <button onClick={() => soon(`${brand} ${box.name}`)} aria-label={`${brand} ${box.name}, coming next`} className="km-card km-soon flex aspect-[4.4/6.3] w-full flex-col justify-between rounded-lg border border-border bg-card p-2.5 text-left md:p-3">
       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground md:text-[11px]">{brand}</p>
       <div>
         <p className="text-[13px] font-bold leading-4 tracking-[-0.005em] md:text-[16px] md:leading-5">{box.name}</p>
@@ -57,7 +56,7 @@ function BoxCard({ box, brand, onScan }: { box: Box; brand: string; onScan: () =
         <span className="hidden truncate text-[12px] text-muted-foreground md:inline">{box.range || "Masala"}</span>
         <Badge variant="outline" className="shrink-0 max-md:px-1.5 max-md:text-[10px]">Coming next</Badge>
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -82,12 +81,14 @@ function Shelf({ children }: { children: React.ReactNode }) {
 export function Library({ onScan }: { onScan: () => void }) {
   const [tab, setTab] = React.useState("all");
   const [all, setAll] = React.useState(false);
+  const [note, setNote] = React.useState<string | null>(null);
+  React.useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 4500); return () => clearTimeout(t); }, [note]);
   const cols = useCols();
   const rows = (tab === "all" ? BRANDS : BRANDS.filter((b) => b.id === tab))
     .flatMap((b) => b.boxes.map((box) => ({ box, brand: b.name })))
     .sort((a, b) => (a.box.status === "works" ? -1 : b.box.status === "works" ? 1 : 0));
   const LIMIT = Math.max(cols * 2 - 1, 5);
-  const items: React.ReactNode[] = (all ? rows : rows.slice(0, LIMIT)).map(({ box, brand }) => <BoxCard key={brand + box.name} box={box} brand={brand} onScan={onScan} />);
+  const items: React.ReactNode[] = (all ? rows : rows.slice(0, LIMIT)).map(({ box, brand }) => <BoxCard key={brand + box.name} box={box} brand={brand} onScan={onScan} soon={setNote} />);
   if (!all && rows.length > LIMIT) {
     items.push(
       <button key="more" onClick={() => setAll(true)} className="km-card flex aspect-[4.4/6.3] w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-input text-center hover:bg-accent">
@@ -106,20 +107,23 @@ export function Library({ onScan }: { onScan: () => void }) {
         <div className="max-w-xl">
           <h2 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">Every box in the pantry.</h2>
           <p className="mt-5 text-[17px] leading-7 text-muted-foreground">
-            For now it only knows one, the Shan Bombay Biryani that's in half the desi cupboards abroad. The other {TOTAL_BOXES - 1} are lined up behind it.
+            <strong className="font-bold text-foreground">1 of {TOTAL_BOXES} boxes works today:</strong> Shan Special Bombay Biryani. The rest are lined up behind it, and get added one box at a time.
           </p>
         </div>
 
-        <Tabs value={tab} onValueChange={(v) => { setTab(v); setAll(false); }} className="mt-10">
-          <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-            <TabsList>
-              <TabsTrigger value="all">All <span className="ml-1.5 tabular-nums text-muted-foreground">{TOTAL_BOXES}</span></TabsTrigger>
-              {BRANDS.map((b) => (
-                <TabsTrigger key={b.id} value={b.id}>{b.name} <span className="ml-1.5 tabular-nums text-muted-foreground">{b.boxes.length}{b.complete ? "" : "+"}</span></TabsTrigger>
-              ))}
-            </TabsList>
+        {/* brand filter: plain toggle buttons (there are no separate tab panels) */}
+        <div className="-mx-5 mt-10 overflow-x-auto px-5 md:mx-0 md:px-0">
+          <div role="group" aria-label="Filter by brand" className="inline-flex gap-1 border-b border-border">
+            {[{ id: "all", name: "All", n: `${TOTAL_BOXES}` }, ...BRANDS.map((b) => ({ id: b.id, name: b.name, n: `${b.boxes.length}${b.complete ? "" : "+"}` }))].map((b) => (
+              <button key={b.id} aria-pressed={tab === b.id} onClick={() => { setTab(b.id); setAll(false); }}
+                className={cn("relative h-11 shrink-0 whitespace-nowrap px-3 text-[15px] font-semibold transition-colors",
+                  tab === b.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                {b.name} <span className="ml-1 tabular-nums text-muted-foreground">{b.n}</span>
+                <span className={cn("absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-brand transition-opacity", tab === b.id ? "opacity-100" : "opacity-0")} />
+              </button>
+            ))}
           </div>
-        </Tabs>
+        </div>
         <p className="mt-4 min-h-5 text-[13px] text-muted-foreground">{brand ? `Source: ${brand.source}` : ""}</p>
 
         <div key={tab + cols + String(all)} className="mt-8 flex flex-col gap-10 md:gap-14">
@@ -131,6 +135,14 @@ export function Library({ onScan }: { onScan: () => void }) {
             </Shelf>
           ))}
         </div>
+      </div>
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-5">
+        {note ? (
+          <div className="km-tick pointer-events-auto max-w-sm rounded-md bg-foreground px-4 py-3 text-background shadow-xl">
+            <p className="text-[14px] font-bold">{note} is coming next</p>
+            <p className="text-[13px] leading-[18px] opacity-80">Today the camera knows one box, Shan Special Bombay Biryani, and its recipe works without the box too.</p>
+          </div>
+        ) : null}
       </div>
     </section>
   );

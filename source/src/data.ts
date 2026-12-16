@@ -5,7 +5,8 @@
    ===================================================================== */
 
 export type Spice = "normal" | "mild";
-export interface Settings { serves: number; spice: Spice }
+export interface Settings { serves: number; spice: Spice; urdu?: boolean }
+export const MAX_SERVES = 12; // a box is two sachets, 6 each
 
 export const RECIPE = {
   id: "shan-special-bombay-biryani",
@@ -102,12 +103,29 @@ const NICE: [number, number, number, string][] = [
   [3 / 4, 3, 4, "تین چوتھائی ساشے"], [1, 1, 1, "پورا ساشے"],
 ];
 
+/** How much masala: up to two sachets (a whole box). `whole` full sachets plus num/den of the next. */
 export function masala(s: Settings) {
   let f = share(s);
   if (s.spice === "mild") f /= 2;
-  f = Math.min(1, f);
-  const nice = NICE.reduce((b, n) => (Math.abs(n[0] - f) < Math.abs(b[0] - f) ? n : b));
-  return { value: f, num: nice[1], den: nice[2], fraction: nice[2] === 1 ? String(nice[1]) : `${nice[1]}/${nice[2]}`, urdu: nice[3], grams: Math.max(5, Math.round((RECIPE.sachetGrams * f) / 5) * 5) };
+  f = Math.min(2, f);
+  let whole = Math.floor(f + 1e-9);
+  let rem = f - whole;
+  let nice = NICE.reduce((b, n) => (Math.abs(n[0] - rem) < Math.abs(b[0] - rem) ? n : b));
+  if (rem < 1 / 24) { nice = [0, 0, 1, ""]; }          // a whole number of sachets
+  if (nice[0] === 1) { whole += 1; nice = [0, 0, 1, ""]; }
+  const { num, den } = { num: nice[1], den: nice[2] };
+  const fracText = den === 1 ? "" : `${num}/${den}`;
+  const fraction = whole && fracText ? `${whole} + ${fracText}` : whole ? String(whole) : fracText;
+  const urWhole = whole === 1 ? "پورا ساشے" : whole === 2 ? "دو پورے ساشے" : "";
+  const urdu = whole && nice[3] ? `${urWhole} اور ${nice[3]}` : whole ? urWhole : nice[3];
+  return {
+    value: f,                 // sachets, 0 to 2
+    whole, num, den,          // e.g. 1 + 1/3
+    rem: den === 1 ? 0 : num / den, // share of the sachet being cut
+    sachets: whole + (den === 1 ? 0 : 1),
+    fraction, urdu,
+    grams: Math.max(5, Math.round((RECIPE.sachetGrams * f) / 5) * 5),
+  };
 }
 
 export function cups(x: number) {

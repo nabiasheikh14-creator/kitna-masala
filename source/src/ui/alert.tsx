@@ -9,7 +9,7 @@ const alertVariants = cva(
       variant: {
         default: "border-border bg-card text-card-foreground",
         lookFor: "border-transparent bg-secondary text-secondary-foreground",
-        tip: "border-border bg-card text-card-foreground [&_h5]:text-brand-ink",
+        tip: "border-border bg-card text-card-foreground [&_.km-alert-title]:text-brand-ink",
         destructive: "border-destructive bg-card text-destructive-ink",
       },
     },
@@ -25,7 +25,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(({ className, 
 Alert.displayName = "Alert";
 
 export const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h5 ref={ref} className={cn("mb-1 text-[11px] font-bold uppercase tracking-[0.12em]", className)} {...props} />
+  <p ref={ref} className={cn("km-alert-title mb-1 text-[11px] font-bold uppercase tracking-[0.12em]", className)} {...props} />
 ));
 AlertTitle.displayName = "AlertTitle";
 

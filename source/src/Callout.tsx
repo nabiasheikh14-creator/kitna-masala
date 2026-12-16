@@ -48,17 +48,20 @@ export function Leader({ wrap, phone, box, target, tone = "ink", deps = [] }: {
   );
 }
 
-export function CalloutBox({ step, title, body, total, tone = "ink", className, boxRef, kicker }: {
-  kicker?: string; step: number; title: string; body: string; total: number; tone?: "ink" | "cream"; className?: string; boxRef: React.RefObject<HTMLDivElement>;
+export function CalloutBox({ step, title, body, total, tone = "ink", className, boxRef, kicker, onPick }: {
+  kicker?: string; onPick?: (i: number) => void; step: number; title: string; body: string; total: number; tone?: "ink" | "cream"; className?: string; boxRef: React.RefObject<HTMLDivElement>;
 }) {
   return (
     <div ref={boxRef} className={cn("relative z-10 rounded-md border px-3 py-3 md:px-4 md:py-3.5",
       tone === "ink" ? "border-foreground/80 bg-card text-foreground" : "border-primary-foreground/50 bg-primary text-primary-foreground", className)}>
       <div className="flex items-center justify-between">
         <p className="text-[12px] font-extrabold md:text-[13px]">{kicker ?? `Step ${step}`}</p>
-        <div className="flex gap-1" aria-hidden>
+        <div className="-my-3 -mr-2 flex">
           {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={cn("h-1 w-2.5 rounded-full md:w-4 transition-colors duration-300", i + 1 === step ? "bg-brand" : tone === "ink" ? "bg-foreground/15" : "bg-primary-foreground/20")} />
+            <button key={i} type="button" onClick={() => onPick?.(i)} aria-label={`Show ${kicker ? "note" : "step"} ${i + 1}`} aria-current={i + 1 === step ? "step" : undefined}
+              className="flex h-11 w-6 items-center justify-center md:w-7">
+              <span className={cn("h-1 w-full rounded-full transition-colors duration-300", i + 1 === step ? "bg-brand" : tone === "ink" ? "bg-foreground/15" : "bg-primary-foreground/20")} />
+            </button>
           ))}
         </div>
       </div>
@@ -111,4 +114,12 @@ export function usePhoneFit(stage: React.RefObject<HTMLElement>, opts: { boxMin?
     return () => { ro.disconnect(); removeEventListener("resize", fit); };
   }, [stage, boxMin, pad, max]);
   return h;
+}
+
+/** Scroll a pinned section so that note i of n is showing. */
+export function scrollToPart(section: HTMLElement | null, i: number, n: number) {
+  if (!section) return;
+  const top = section.getBoundingClientRect().top + scrollY;
+  const run = section.offsetHeight - innerHeight;
+  scrollTo({ top: top + run * ((i + 0.5) / n) * (section.id === "ammi" ? 0.8 : 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }

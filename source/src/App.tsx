@@ -1,19 +1,20 @@
 import * as React from "react";
 import {
-  ArrowRight, Camera, ChevronLeft, ChevronRight, ExternalLink, Pause, Play, RotateCcw, SlidersHorizontal, X, Columns2, ScanLine,
+  ArrowRight, Bell, Camera, ChevronLeft, ChevronRight, ExternalLink, Minus, Pause, Play, Plus, RotateCcw, SlidersHorizontal, Timer as TimerIcon, X, Columns2, ScanLine,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Measure } from "./ui/measure";
-import { Frac } from "./ui/frac";
+import { Amount, Frac } from "./ui/frac";
+import * as T from "./timers";
 import { IngredientList } from "./ui/ingredient-list";
 import { Progress } from "./ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./ui/sheet";
 import { cn } from "./ui/utils";
-import { BRANDS, RECIPE, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Settings } from "./data";
+import { BRANDS, MAX_SERVES, RECIPE, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Settings } from "./data";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { CompareSection } from "./CompareSection";
@@ -99,9 +100,22 @@ function Rich({ text }: { text: string }) {
 function SpiceSwitch({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) {
   return (
     <ToggleGroup type="single" value={s.spice} onValueChange={(v) => v && set({ spice: v as Settings["spice"] })} className="grid grid-cols-2" aria-label="Spice">
-      <ToggleGroupItem value="normal">Full spice</ToggleGroupItem>
-      <ToggleGroupItem value="mild">Mild</ToggleGroupItem>
+      <ToggleGroupItem value="normal" className="h-11">Full spice</ToggleGroupItem>
+      <ToggleGroupItem value="mild" className="h-11">Mild</ToggleGroupItem>
     </ToggleGroup>
+  );
+}
+
+/** People, 1 to 12: a box is two sachets of 6. */
+function ServesStepper({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) {
+  const n = s.serves;
+  const step = (d: number) => set({ serves: Math.min(MAX_SERVES, Math.max(1, n + d)) });
+  return (
+    <div className="flex items-center justify-between rounded-md border border-input bg-card" role="group" aria-label="Cooking for">
+      <Button variant="ghost" size="icon" className="size-11 rounded-r-none" aria-label="One fewer person" disabled={n <= 1} onClick={() => step(-1)}><Minus /></Button>
+      <p className="text-[15px] font-bold tabular-nums" aria-live="polite">{n} {n === 1 ? "person" : "people"}</p>
+      <Button variant="ghost" size="icon" className="size-11 rounded-l-none" aria-label="One more person" disabled={n >= MAX_SERVES} onClick={() => step(1)}><Plus /></Button>
+    </div>
   );
 }
 
@@ -110,14 +124,20 @@ function ServesPicker({ s, set, className }: { s: Settings; set: (p: Partial<Set
     <div className={cn("grid gap-4", className)}>
       <div>
         <Label className="mb-2">Cooking for</Label>
-        <ToggleGroup type="single" value={String(s.serves)} onValueChange={(v) => v && set({ serves: Number(v) })} className="grid grid-cols-4">
-          {[1, 2, 4, 6].map((n) => <ToggleGroupItem key={n} value={String(n)} aria-label={`${n} people`}>{n}</ToggleGroupItem>)}
-        </ToggleGroup>
+        <ServesStepper s={s} set={set} />
       </div>
       <div>
         <Label className="mb-2">Spice</Label>
         <SpiceSwitch s={s} set={set} />
+        {s.spice === "mild" ? <p className="mt-2 text-[12.5px] text-muted-foreground">Mild uses half the masala. The salt is in the masala, so add a little salt.</p> : null}
       </div>
+      <label className="flex min-h-11 items-center justify-between gap-4">
+        <span>
+          <span className="block text-[15px] font-semibold">Show Urdu</span>
+          <span className="block text-[13px] text-muted-foreground">Each step in Urdu too, for whoever's cooking with you</span>
+        </span>
+        <input type="checkbox" className="km-switch" checked={!!s.urdu} onChange={(e) => set({ urdu: e.target.checked })} />
+      </label>
     </div>
   );
 }
@@ -136,33 +156,12 @@ function Nav() {
     <header className={cn("fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,color] duration-300",
       solid ? "border-b border-border/70 bg-background/85 text-foreground backdrop-blur-md" : "border-b border-transparent text-primary-foreground")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8">
-        <a href="#/" aria-label="Kitna Masala? Home"><Logo /></a>
+        <a href="#/" aria-label="Kitna Masala? Home" className="flex min-h-11 items-center"><Logo /></a>
         <nav className="flex items-center gap-1 md:gap-2">
-          <Button size="sm" variant={solid ? "default" : "brand"} onClick={openScanner}><Camera /> Start camera</Button>
+          <Button size="sm" variant={solid ? "default" : "brand"} className="max-md:h-11" onClick={openScanner}><Camera /> Start camera</Button>
         </nav>
       </div>
     </header>
-  );
-}
-
-function Stats() {
-  const items = [
-    { n: BRANDS.length, label: "Brands catalogued", sub: "Shan, National and Mehran" },
-    { n: TOTAL_BOXES, label: "Boxes in the pantry", sub: "Biryani to haleem to BBQ" },
-    { n: WORKING.length, label: "Box that works today", sub: `${WORKING[0].brand} ${WORKING[0].name}` },
-  ];
-  return (
-    <section className="border-y border-border">
-      <div className="mx-auto grid max-w-6xl divide-y divide-border px-5 md:grid-cols-3 md:divide-x md:divide-y-0 md:px-8">
-        {items.map((it, i) => (
-          <Reveal key={it.label} delay={i * 60} className="py-8 md:px-8 md:first:pl-0">
-            <p className="text-[56px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">{it.n}</p>
-            <p className="mt-3 text-[15px] font-bold">{it.label}</p>
-            <p className="text-sm text-muted-foreground">{it.sub}</p>
-          </Reveal>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -186,7 +185,6 @@ function Home({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) 
       <Nav />
       <main>
         <Hero s={s} set={set} onStart={openScanner} onRecipe={() => go("recipe")} />
-        <Stats />
         <HowItWorks />
         <Library onScan={openScanner} />
         <CompareSection onTry={() => go("recipe/1")} />
@@ -202,6 +200,7 @@ function Home({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) 
 function Scan({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) {
   const [status, setStatus] = React.useState("Starting the camera…");
   const [phase, setPhase] = React.useState<"starting" | "looking" | "found" | "error">("starting");
+  const [stuck, setStuck] = React.useState(false);
   const sRef = React.useRef(s);
   sRef.current = s;
 
@@ -211,30 +210,41 @@ function Scan({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) 
       onStatus: setStatus,
       onReady: () => { setPhase("looking"); dispatchEvent(new Event("resize")); },
       onError: () => setPhase("error"),
-      onFound: () => { drawOverlay(sRef.current); setPhase("found"); navigator.vibrate?.(30); },
+      onFound: () => { drawOverlay(sRef.current); setPhase("found"); setStuck(false); navigator.vibrate?.(30); },
       onLost: () => setPhase("looking"),
     });
     startAr(); // does nothing if the tap already started it
     return () => { setArEvents({}); stopAr(); document.documentElement.classList.remove("km-scan"); };
   }, []);
 
+  // 8 seconds of looking with nothing found: say why, and offer the way out
+  React.useEffect(() => {
+    if (phase !== "looking") return;
+    const t = setTimeout(() => setStuck(true), 8000);
+    return () => clearTimeout(t);
+  }, [phase]);
+
   React.useEffect(() => { drawOverlay(s); }, [s]);
 
+  const pill = phase === "found" ? "Found it" : phase === "looking" ? "Looking for the box" : phase === "error" ? "Camera is off" : "Starting";
   return (
-    <div className="fixed inset-0 flex flex-col">
+    <main aria-label="Camera" className="fixed inset-0 flex flex-col">
       <div className="flex items-center justify-between bg-gradient-to-b from-black/50 to-transparent p-4 pb-10">
-        <Button variant="secondary" size="icon" className="rounded-full" aria-label="Close the camera" onClick={() => go("")}><X /></Button>
-        <span className="rounded-full bg-card/90 px-3 py-1.5 text-[13px] font-semibold backdrop-blur">
-          {phase === "found" ? "Found it" : phase === "looking" ? "Looking for the box" : phase === "error" ? "Camera is off" : "Starting"}
-        </span>
-        <span className="size-10" />
+        <Button variant="secondary" size="icon" className="size-11 rounded-full" aria-label="Close the camera" onClick={() => go("")}><X /></Button>
+        <span aria-live="polite" className="rounded-full bg-card/90 px-3 py-1.5 text-[13px] font-semibold backdrop-blur">{pill}</span>
+        <span className="size-11" />
       </div>
 
-      <div className="flex flex-1 items-center justify-center px-8">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8">
         {phase === "looking" ? (
           <div className="km-frame aspect-[4.4/6.3] w-[58%] max-w-[260px] rounded-lg" aria-hidden />
         ) : null}
-        {phase === "starting" ? <p className="rounded-full bg-card/90 px-4 py-2 text-sm font-semibold">{status}</p> : null}
+        {phase === "starting" ? (
+          <div className="w-56 rounded-md bg-card/90 px-4 py-3 text-center" role="status">
+            <p className="text-sm font-semibold">{status}</p>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/10"><div className="km-indeterminate h-full w-1/3 rounded-full bg-brand" /></div>
+          </div>
+        ) : null}
       </div>
 
       <div className="mx-auto w-full max-w-lg rounded-t-xl bg-card p-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(0,0,0,0.15)]">
@@ -246,32 +256,38 @@ function Scan({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) 
             </AlertDescription>
           </Alert>
         ) : phase !== "found" ? (
-          <div className="mb-3 flex items-center gap-3">
-            <img src="img/shan-bombay-biryani.jpg" alt="" className="h-12 w-[34px] rounded-sm object-cover" />
-            <div>
-              <p className="text-[15px] font-bold">Point at the front of the box</p>
-              <p className="text-[13px] text-muted-foreground">Shan Special Bombay Biryani, in good light</p>
-            </div>
+          <div className="mb-3 flex items-center gap-3" aria-live="polite">
+            <img src="img/shan-bombay-biryani.jpg" alt="The front of the Shan Special Bombay Biryani box" className="h-12 w-[34px] shrink-0 rounded-sm object-cover" />
+            {stuck ? (
+              <div>
+                <p className="text-[15px] font-bold">Still looking?</p>
+                <p className="text-[13px] leading-[18px] text-muted-foreground">It only knows this box for now: Shan Special Bombay Biryani. Try brighter light and hold the whole front in view, or see the recipe instead.</p>
+              </div>
+            ) : (
+              <div>
+                <p className="text-[15px] font-bold">Point at the front of the box</p>
+                <p className="text-[13px] text-muted-foreground">Shan Special Bombay Biryani, in good light</p>
+              </div>
+            )}
           </div>
         ) : null}
         <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
           <span className="text-[13px] font-semibold text-muted-foreground">People</span>
-          <ToggleGroup type="single" value={String(s.serves)} onValueChange={(v) => v && set({ serves: Number(v) })} className="grid grid-cols-4" aria-label="Cooking for">
-            {[1, 2, 4, 6].map((n) => <ToggleGroupItem key={n} value={String(n)} aria-label={`${n} people`}>{n}</ToggleGroupItem>)}
-          </ToggleGroup>
+          <ServesStepper s={s} set={set} />
           <span className="text-[13px] font-semibold text-muted-foreground">Spice</span>
           <SpiceSwitch s={s} set={set} />
         </div>
+        {s.spice === "mild" ? <p className="mt-2 text-[12.5px] text-muted-foreground">Mild uses half the masala, and the salt is in the masala, so you'll add a little salt.</p> : null}
         <div className="mt-4 flex gap-2">
           {phase === "error"
             ? <Button variant="outline" size="lg" onClick={() => { setPhase("starting"); startAr(); }}><RotateCcw /> Retry</Button>
             : null}
-          <Button variant={phase === "found" ? "default" : "outline"} size="lg" className="flex-1" onClick={() => go("recipe")}>
-            {phase === "found" ? "Got it. Start cooking" : "Skip to the recipe"} <ArrowRight />
+          <Button variant={phase === "found" || stuck ? "default" : "outline"} size="lg" className="h-12 flex-1" onClick={() => go("recipe")}>
+            See the recipe <ArrowRight />
           </Button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -289,30 +305,49 @@ function useWakeLock() {
   }, []);
 }
 
-function StepTimer({ seconds, label }: { seconds: number; label: string }) {
-  const [left, setLeft] = React.useState(seconds);
-  const [on, setOn] = React.useState(false);
-  React.useEffect(() => {
-    if (!on) return;
-    const end = Date.now() + left * 1000;
-    const t = setInterval(() => {
-      const l = Math.max(0, Math.round((end - Date.now()) / 1000));
-      setLeft(l);
-      if (l === 0) { setOn(false); navigator.vibrate?.([200, 100, 200]); }
-    }, 250);
-    return () => clearInterval(t);
-  }, [on]);
-  const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
+function StepTimer({ step, seconds, label }: { step: number; seconds: number; label: string }) {
+  T.ensure(step, label, seconds);
+  const t = T.useTimers().find((x) => x.step === step)!;
+  const on = t.endAt !== null, finished = t.left === 0;
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3">
+    <div className={cn("flex items-center justify-between rounded-lg border bg-card px-4 py-3", finished ? "border-brand" : "border-border")}>
       <div>
         <Label>{label}</Label>
-        <p className={cn("text-[32px] font-extrabold leading-9 tabular-nums tracking-[-0.02em]", left === 0 && "text-brand-ink")}>{left === 0 ? "Done" : `${mm}:${ss}`}</p>
+        <p className={cn("text-[32px] font-extrabold leading-9 tabular-nums tracking-[-0.02em]", finished && "text-brand-ink")} aria-live={finished ? "assertive" : "off"}>
+          {finished ? "Time's up" : T.fmt(t.left)}
+        </p>
       </div>
       <div className="flex gap-2">
-        {left !== seconds ? <Button variant="ghost" size="icon" aria-label="Reset timer" onClick={() => { setOn(false); setLeft(seconds); }}><RotateCcw /></Button> : null}
-        {left > 0 ? <Button variant={on ? "outline" : "default"} onClick={() => setOn(!on)}>{on ? <><Pause /> Pause</> : <><Play /> Start</>}</Button> : null}
+        {t.left !== seconds ? <Button variant="ghost" size="icon" className="size-11" aria-label="Reset timer" onClick={() => T.reset(step)}><RotateCcw /></Button> : null}
+        {!finished ? <Button variant={on ? "outline" : "default"} className="h-11" onClick={() => (on ? T.pause(step) : T.start(step))}>{on ? <><Pause /> Pause</> : <><Play /> Start</>}</Button> : null}
       </div>
+    </div>
+  );
+}
+
+/** Timers running on other steps, and any that just ended, shown on every page of the recipe. */
+function TimerBar({ page, steps: all }: { page: number; steps: { title: string }[] }) {
+  const list = T.useTimers();
+  const done = list.filter((t) => t.done);
+  const running = list.filter((t) => t.endAt !== null && t.step !== page);
+  if (!done.length && !running.length) return null;
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      {done.map((t) => (
+        <div key={"d" + t.step} role="alert" className="km-timesup flex items-center justify-between gap-3 rounded-md bg-brand px-3 py-2 text-brand-foreground">
+          <span className="flex items-center gap-2 text-[14px] font-extrabold"><Bell className="size-4" /> Time's up: {t.label.split(" · ")[0]}</span>
+          <span className="flex gap-1">
+            {t.step !== page ? <Button size="sm" variant="ghost" className="h-11 text-brand-foreground hover:bg-black/10" onClick={() => go(`recipe/${t.step}`)}>Step {t.step}</Button> : null}
+            <Button size="sm" variant="ghost" className="h-11 text-brand-foreground hover:bg-black/10" onClick={() => T.acknowledge(t.step)}>OK</Button>
+          </span>
+        </div>
+      ))}
+      {running.map((t) => (
+        <button key={"r" + t.step} onClick={() => go(`recipe/${t.step}`)} className="flex min-h-11 items-center justify-between rounded-md bg-foreground px-3 text-background">
+          <span className="flex items-center gap-2 text-[14px] font-semibold"><TimerIcon className="size-4" /> {t.label.split(" · ")[0]} · Step {t.step}</span>
+          <span className="text-[16px] font-extrabold tabular-nums">{T.fmt(t.left)}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -428,7 +463,7 @@ function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string
     <div role="dialog" aria-modal aria-label="Compare your pot" className="fixed inset-0 z-50 flex flex-col bg-foreground text-background">
       <div className="flex items-center justify-between p-4">
         <p className="text-[15px] font-bold">Compare your pot</p>
-        <Button variant="secondary" size="icon" className="rounded-full" aria-label="Close" onClick={onClose}><X /></Button>
+        <Button variant="secondary" size="icon" className="size-11 rounded-full" aria-label="Close" onClick={onClose}><X /></Button>
       </div>
       <div className="grid flex-1 grid-rows-2 gap-2 px-2 md:grid-cols-2 md:grid-rows-1">
         <div className="relative overflow-hidden rounded-lg bg-black">
@@ -449,7 +484,7 @@ function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string
             </div>
           ) : null}
           {source === "video" ? (
-            <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-semibold">
+            <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute bottom-2 left-2 inline-flex min-h-11 items-center gap-1 rounded-full bg-foreground/80 px-3 text-[11px] font-semibold">
               {RECIPE.videoCredit} <ExternalLink className="size-3" />
             </a>
           ) : null}
@@ -472,22 +507,30 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
   const all = steps(f);
   const total = all.length;
   const step = page > 0 ? all[page - 1] : null;
+  const unit = m.whole > 1 || (m.whole && m.den > 1) ? "sachets" : "sachet";
   React.useEffect(() => setCompare(false), [page]);
 
   return (
     <div className="mx-auto flex min-h-[100svh] max-w-xl flex-col">
-      <header className="sticky top-0 z-20 bg-background/90 px-5 pb-3 pt-4 backdrop-blur-md">
+      <header className="sticky top-0 z-20 bg-background/90 px-5 pb-3 pt-3 backdrop-blur-md">
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" size="sm" className="-ml-2" onClick={() => go("")}><ChevronLeft /> Home</Button>
+          <Button variant="ghost" size="sm" className="-ml-2 h-11" onClick={() => go("")}><ChevronLeft /> Home</Button>
           <div className="flex gap-1">
-            <Button variant="ghost" size="sm" onClick={openScanner}><ScanLine /> Measure again</Button>
-            <Button variant="outline" size="icon" aria-label="Change servings and spice" onClick={() => setSettings(true)}><SlidersHorizontal /></Button>
+            <Button variant="ghost" size="sm" className="h-11" onClick={openScanner}><ScanLine /> Measure again</Button>
+            <Button variant="outline" size="icon" className="size-11" aria-label="Change people, spice and language" onClick={() => setSettings(true)}><SlidersHorizontal /></Button>
           </div>
         </div>
-        <div className="mt-3 flex items-center gap-3">
-          <Progress value={(page / total) * 100} className="h-1" />
-          <span className="shrink-0 text-[12px] font-semibold tabular-nums text-muted-foreground">{page === 0 ? "Ingredients" : `Step ${page} of ${total}`}</span>
-        </div>
+        {/* where you are, and a way to jump to any step */}
+        <nav aria-label="Recipe steps" className="mt-1 flex items-center gap-1">
+          {["Ingredients", ...all.map((_, i) => `Step ${i + 1}`)].map((name, i) => (
+            <button key={name} onClick={() => go(i ? `recipe/${i}` : "recipe")} aria-label={name} aria-current={i === page ? "step" : undefined}
+              className="group flex h-11 flex-1 flex-col justify-center">
+              <span className={cn("h-1 rounded-full transition-colors", i < page ? "bg-foreground" : i === page ? "bg-brand" : "bg-foreground/15 group-hover:bg-foreground/30")} />
+            </button>
+          ))}
+          <span className="ml-2 shrink-0 text-[12px] font-semibold tabular-nums text-muted-foreground">{page === 0 ? "Ingredients" : `Step ${page} of ${total}`}</span>
+        </nav>
+        <TimerBar page={page} steps={all} />
       </header>
 
       <main key={page} className="km-page flex-1 px-5 pb-8 pt-4">
@@ -495,18 +538,15 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
           <>
             <Label className="text-brand-ink">{RECIPE.brand}</Label>
             <h1 className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-[-0.025em]">{RECIPE.name}</h1>
-            <Urdu className="mt-1 text-[22px] leading-[44px] text-muted-foreground">{RECIPE.urdu}</Urdu>
-            <Measure className="mt-6" fraction={<Frac num={m.num} den={m.den} />} value={m.value} grams={m.grams} serves={s.serves} tone={s.spice} urdu={m.urdu} />
-            {s.spice === "mild" ? (
-              <Alert variant="tip" className="mt-3">
-                <AlertTitle>Add a little salt</AlertTitle>
-                <AlertDescription>The salt is in the masala, so using less masala means less salt. Taste before the rice goes in.</AlertDescription>
-              </Alert>
-            ) : null}
+            {s.urdu ? <Urdu className="mt-1 text-[22px] leading-[44px] text-muted-foreground">{RECIPE.urdu}</Urdu> : null}
+            <Measure className="mt-6" fraction={<Amount whole={m.whole} num={m.num} den={m.den} />} unit={unit}
+              value={m.whole && m.den === 1 ? 1 : m.rem} grams={m.grams} serves={s.serves} tone={s.spice} urdu={s.urdu ? m.urdu : undefined} />
+            {m.whole && m.den > 1 ? <p className="mt-2 text-[13px] text-muted-foreground">Use one whole sachet, then cut the second at the line.</p> : null}
             <h2 className="mb-3 mt-8 text-[20px] font-bold">You'll need</h2>
             <IngredientList
               items={[
-                { name: `${RECIPE.brand} masala`, qty: `${m.fraction} sachet`, note: `About ${m.grams} g`, highlight: true },
+                { name: `${RECIPE.brand} masala`, qty: `${m.fraction} ${unit}`, note: `About ${m.grams} g`, highlight: true },
+                ...(s.spice === "mild" ? [{ name: "Extra salt", qty: "1/4 tsp", note: "Mild uses half the masala, and the salt is in it. Start here and taste after step 2" }] : []),
                 ...RECIPE.ingredients.map((i) => ({ name: i.name, qty: qty(i, s), note: i.note })),
               ]}
             />
@@ -523,9 +563,9 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
           <>
             <Label>Step {page}</Label>
             <h1 className="mt-2 text-[32px] font-extrabold leading-[1.08] tracking-[-0.025em]">{step.title}</h1>
-            <Urdu className="mt-1 text-[20px] leading-10 text-muted-foreground">{step.ur}</Urdu>
+            {s.urdu ? <Urdu className="mt-1 text-[20px] leading-10 text-muted-foreground">{step.ur}</Urdu> : null}
             <p className="mt-5 text-[18px] leading-8 text-foreground/85"><Rich text={step.body} /></p>
-            {step.timer ? <div className="mt-6"><StepTimer key={page} seconds={step.timer} label={step.timerLabel || "Timer"} /></div> : null}
+            {step.timer ? <div className="mt-6"><StepTimer step={page} seconds={step.timer} label={step.timerLabel || "Timer"} /></div> : null}
             <Alert variant="lookFor" className="mt-4">
               <AlertTitle>Look for</AlertTitle>
               <AlertDescription>{step.look}</AlertDescription>
@@ -533,14 +573,14 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
             {step.tip ? (
               <Alert variant="tip" className="mt-3"><AlertTitle>Ammi says</AlertTitle><AlertDescription>{step.tip}</AlertDescription></Alert>
             ) : null}
-            <Button variant="outline" size="lg" className="mt-4 w-full" onClick={() => setCompare(true)}><Columns2 /> Compare your pot</Button>
+            <Button variant="outline" size="lg" className="mt-4 h-12 w-full" onClick={() => setCompare(true)}><Columns2 /> Compare your pot</Button>
             {page === total ? (
-              <div className="mt-10 border-t border-border pt-6">
-                <p className="text-[22px] font-extrabold tracking-[-0.01em]">That's it. Khana tayyar hai.</p>
-                <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+              <div className="mt-10 rounded-lg bg-foreground px-5 py-6 text-background">
+                <p className="text-[26px] font-extrabold leading-8 tracking-[-0.02em]">Khana tayyar hai.</p>
+                <p className="mt-2 text-[15px] leading-6 opacity-80">Plate it while it's hot. Next time you open this, it'll remember you cook for {s.serves}{s.spice === "mild" ? ", mild" : ""}.</p>
+                <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
                   {RECIPE.videoLabel} <ExternalLink className="size-3.5" />
                 </a>
-                <p className="mt-1 text-[13px] text-muted-foreground">Shan Bombay Biryani, start to finish, by {RECIPE.videoCredit}.</p>
               </div>
             ) : null}
           </>
@@ -548,20 +588,20 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
       </main>
 
       <footer className="sticky bottom-0 grid grid-cols-2 gap-3 border-t border-border bg-background/95 px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md">
-        <Button variant="outline" size="lg" disabled={page === 0} onClick={() => go(page - 1 ? `recipe/${page - 1}` : "recipe")}><ChevronLeft /> Back</Button>
+        <Button variant="outline" size="lg" className="h-12" disabled={page === 0} onClick={() => go(page - 1 ? `recipe/${page - 1}` : "recipe")}><ChevronLeft /> Back</Button>
         {page < total
-          ? <Button size="lg" onClick={() => go(`recipe/${page + 1}`)}>{page === 0 ? "Start cooking" : "Next step"} <ChevronRight /></Button>
-          : <Button size="lg" onClick={() => go("")}>Done</Button>}
+          ? <Button size="lg" className="h-12" onClick={() => go(`recipe/${page + 1}`)}>{page === 0 ? "Start cooking" : "Next step"} <ChevronRight /></Button>
+          : <Button size="lg" className="h-12" onClick={() => go("")}>Done</Button>}
       </footer>
 
       <Sheet open={settings} onOpenChange={setSettings}>
         <SheetContent side="bottom">
           <SheetHeader>
-            <SheetTitle>Cooking for</SheetTitle>
+            <SheetTitle>Your settings</SheetTitle>
             <SheetDescription>Every amount in the recipe changes to match.</SheetDescription>
           </SheetHeader>
           <ServesPicker s={s} set={set} className="mt-4" />
-          <Button size="lg" className="mt-6 w-full" onClick={() => setSettings(false)}>Done</Button>
+          <Button size="lg" className="mt-6 h-12 w-full" onClick={() => setSettings(false)}>Done</Button>
         </SheetContent>
       </Sheet>
 

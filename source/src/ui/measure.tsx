@@ -39,17 +39,19 @@ export interface MeasureProps extends React.HTMLAttributes<HTMLDivElement> {
   tone?: "normal" | "mild";
   /** The share in Urdu, e.g. "ایک تہائی ساشے". */
   urdu?: string;
+  /** "sachet" or "sachets". */
+  unit?: string;
 }
 
 /** "Bas itna." The one answer the app exists to give: how much of the sachet to use. */
 export const Measure = React.forwardRef<HTMLDivElement, MeasureProps>(
-  ({ fraction, value, grams, serves, tone = "normal", urdu, className, ...props }, ref) => (
+  ({ fraction, value, grams, serves, tone = "normal", urdu, unit = "sachet", className, ...props }, ref) => (
     <div ref={ref} className={cn("flex items-center gap-5 rounded-lg border border-border bg-card px-5 py-4 text-card-foreground", className)} {...props}>
       <SachetGauge value={value} tone={tone} />
       <div className="min-w-0">
         <p className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-brand-ink">Bas itna</p>
         <p className="font-display text-[44px] font-extrabold leading-[1.05] tracking-[-0.02em] tabular-nums">
-          {fraction} <span className="text-[22px] font-bold tracking-normal">sachet</span>
+          {fraction} <span className="text-[22px] font-bold tracking-normal">{unit}</span>
         </p>
         <p className="font-sans text-sm text-muted-foreground">
           About {grams} g · for {serves} {serves === 1 ? "person" : "people"}

@@ -108,18 +108,19 @@ const C = { ink: "#2E1512", cream: "#F3E8CC", paper: "#FBF6E9", carrot: "#F96015
 
 /** "2/3 sachet", centred: a small numerator, slash and denominator in the same font,
     so every fraction has the same width rhythm. */
-function drawAmount(ctx: CanvasRenderingContext2D, num: number, den: number, cx: number, base: number, size: number) {
+function drawAmount(ctx: CanvasRenderingContext2D, whole: number, num: number, den: number, cx: number, base: number, size: number) {
   const F = (px: number, w = 800) => `${w} ${px}px 'Nunito Sans', sans-serif`;
   const small = Math.round(size * 0.58);
-  const word = " sachet";
-  const parts: { t: string; font: string; dy: number }[] = den === 1
-    ? [{ t: String(num), font: F(size), dy: 0 }]
-    : [
-        { t: String(num), font: F(small), dy: -size * 0.33 },
-        { t: "/", font: F(size, 500), dy: 0 },
-        { t: String(den), font: F(small), dy: 0 },
-      ];
-  parts.push({ t: word, font: F(size), dy: 0 });
+  const parts: { t: string; font: string; dy: number }[] = [];
+  if (whole) parts.push({ t: String(whole), font: F(size), dy: 0 });
+  if (whole && den > 1) parts.push({ t: " + ", font: F(Math.round(size * 0.6), 600), dy: -size * 0.12 });
+  if (den > 1) parts.push(
+    { t: String(num), font: F(small), dy: -size * 0.33 },
+    { t: "/", font: F(size, 500), dy: 0 },
+    { t: String(den), font: F(small), dy: 0 },
+  );
+  if (whole && den > 1) size = Math.round(size * 0.8);
+  parts.push({ t: whole > 1 || (whole && den > 1) ? " sachets" : " sachet", font: F(whole && den > 1 ? Math.round(size * 0.75) : size), dy: 0 });
   const widths = parts.map((p) => { ctx.font = p.font; return ctx.measureText(p.t).width; });
   let x = cx - widths.reduce((a, b) => a + b, 0) / 2;
   ctx.textAlign = "left";
@@ -136,22 +137,29 @@ export function drawOverlay(s: Settings) {
   ctx.fillStyle = "rgba(46, 21, 18, 0.42)";
   ctx.fillRect(0, 0, W, H);
 
-  // the sachet, with the share to use filled in carrot
-  const sw = W * 0.36, sh = H * 0.34, sx = (W - sw) / 2, sy = H * 0.07;
-  ctx.fillStyle = C.paper; rr(ctx, sx, sy, sw, sh, 12); ctx.fill();
-  ctx.save(); rr(ctx, sx, sy, sw, sh, 12); ctx.clip();
-  const fillH = sh * m.value;
-  ctx.fillStyle = C.carrot; ctx.fillRect(sx, sy + sh - fillH, sw, fillH);
-  ctx.restore();
-  ctx.lineWidth = 5; ctx.strokeStyle = C.ink; rr(ctx, sx, sy, sw, sh, 12); ctx.stroke();
-  ctx.lineWidth = 3;
-  for (let x = sx + 16; x < sx + sw - 12; x += 16) { ctx.beginPath(); ctx.moveTo(x, sy + 7); ctx.lineTo(x, sy + 20); ctx.stroke(); }
-
-  // the cut line
-  const ly = sy + sh - fillH;
-  ctx.setLineDash([14, 9]); ctx.lineWidth = 4; ctx.strokeStyle = C.paper;
-  ctx.beginPath(); ctx.moveTo(sx - 46, ly); ctx.lineTo(sx + sw + 46, ly); ctx.stroke();
-  ctx.setLineDash([]);
+  // the sachet(s), with the share to use filled in carrot; past one sachet, a full one sits beside it
+  const two = m.sachets > 1;
+  const sw = W * (two ? 0.3 : 0.36), sh = H * 0.34, sy = H * 0.07, gap = W * 0.06;
+  const xs = two ? [(W - 2 * sw - gap) / 2, (W - 2 * sw - gap) / 2 + sw + gap] : [(W - sw) / 2];
+  const fills = two ? [1, m.den === 1 ? 1 : m.rem] : [m.whole ? 1 : m.rem];
+  xs.forEach((sx, i) => {
+    ctx.fillStyle = C.paper; rr(ctx, sx, sy, sw, sh, 12); ctx.fill();
+    ctx.save(); rr(ctx, sx, sy, sw, sh, 12); ctx.clip();
+    const fh = sh * fills[i];
+    ctx.fillStyle = C.carrot; ctx.fillRect(sx, sy + sh - fh, sw, fh);
+    ctx.restore();
+    ctx.lineWidth = 5; ctx.strokeStyle = C.ink; rr(ctx, sx, sy, sw, sh, 12); ctx.stroke();
+    ctx.lineWidth = 3;
+    for (let x = sx + 16; x < sx + sw - 12; x += 16) { ctx.beginPath(); ctx.moveTo(x, sy + 7); ctx.lineTo(x, sy + 20); ctx.stroke(); }
+  });
+  // the cut line, on the sachet being cut
+  const cut = xs[xs.length - 1], fillLast = fills[fills.length - 1];
+  if (fillLast < 1) {
+    const ly = sy + sh - sh * fillLast;
+    ctx.setLineDash([14, 9]); ctx.lineWidth = 4; ctx.strokeStyle = C.paper;
+    ctx.beginPath(); ctx.moveTo(cut - 30, ly); ctx.lineTo(cut + sw + 30, ly); ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   // the answer, on a paper card
   const bx = 34, by = H * 0.5, bw = W - 68, bh = H * 0.36;
@@ -161,15 +169,17 @@ export function drawOverlay(s: Settings) {
   ctx.font = "800 24px 'Nunito Sans', sans-serif";
   ctx.fillText("B A S   I T N A", W / 2, by + bh * 0.2);
   ctx.fillStyle = C.ink;
-  drawAmount(ctx, m.num, m.den, W / 2, by + bh * 0.52, 84);
+  drawAmount(ctx, m.whole, m.num, m.den, W / 2, by + bh * 0.52, 84);
   ctx.fillStyle = C.muted;
   ctx.font = "600 28px 'Nunito Sans', sans-serif";
   ctx.fillText(`About ${m.grams} g · for ${s.serves}${s.spice === "mild" ? " · mild" : ""}`, W / 2, by + bh * 0.7);
+  if (s.urdu) {
   ctx.fillStyle = C.ink; ctx.direction = "rtl";
   let size = 34;
   do { ctx.font = `${size}px Gulzar, serif`; size -= 2; } while (ctx.measureText(m.urdu).width > bw - 40 && size > 18);
   ctx.fillText(m.urdu, W / 2, by + bh * 0.92);
   ctx.direction = "ltr";
+  }
 
   const mesh = (document.getElementById("km-fill-plane") as any)?.getObject3D?.("mesh");
   if (mesh?.material?.map) mesh.material.map.needsUpdate = true;

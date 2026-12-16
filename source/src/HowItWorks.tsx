@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "./ui/utils";
 import { masala } from "./data";
 import { Frac } from "./ui/frac";
-import { CalloutBox, Leader, Scaled, usePhoneFit } from "./Callout";
+import { CalloutBox, Leader, Scaled, scrollToPart, usePhoneFit } from "./Callout";
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -105,9 +105,9 @@ function ScreenCook({ on }: { on: boolean }) {
 }
 
 const Phone = React.forwardRef<HTMLDivElement, { active: number; height: number | null }>(({ active, height }, ref) => (
-  <div ref={ref} className="km-phone relative rounded-[36px] bg-[#1a0f0c] p-[8px] shadow-[0_50px_80px_-30px_rgba(46,21,18,.55),inset_0_0_0_1.5px_rgba(255,255,255,.08)]"
+  <div ref={ref} role="img" aria-label="A phone showing the app at this step" className="km-phone relative rounded-[36px] bg-[#1a0f0c] p-[8px] shadow-[0_50px_80px_-30px_rgba(46,21,18,.55),inset_0_0_0_1.5px_rgba(255,255,255,.08)]"
     style={{ height: height ?? "min(86vw, calc(100svh - 245px), 600px)", aspectRatio: "9 / 19" }}>
-    <div className="relative h-full w-full overflow-hidden rounded-[29px]">
+    <div aria-hidden className="relative h-full w-full overflow-hidden rounded-[29px]">
       <Scaled>
         {[ScreenScan, ScreenMeasure, ScreenCook].map((S, i) => (
           <div key={i} className={cn("km-screen absolute inset-0", active === i && "km-screen-on")} aria-hidden={active !== i}>
@@ -152,7 +152,7 @@ export function HowItWorks() {
 
   const s = STEPS[active];
   return (
-    <section id="how" ref={ref} className="km-how relative h-[330svh]">
+    <section id="how" ref={ref} className="km-how relative h-[230svh]">
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-[76px] md:pt-24">
         <div className="mx-auto w-full max-w-6xl px-5 md:px-8">
           <h2 className="max-w-2xl text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
@@ -165,7 +165,7 @@ export function HowItWorks() {
             <div aria-hidden className="km-glow absolute left-1/2 top-1/2 h-[140%] w-[200%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
             <Phone ref={phone} active={active} height={phoneH} />
           </div>
-          <CalloutBox boxRef={box} step={active + 1} total={STEPS.length} title={s.t} body={s.d} className="min-w-0 flex-1 md:max-w-[300px] md:flex-none md:w-[300px]" />
+          <CalloutBox boxRef={box} step={active + 1} total={STEPS.length} onPick={(i) => scrollToPart(ref.current, i, STEPS.length)} title={s.t} body={s.d} className="min-w-0 flex-1 md:max-w-[300px] md:flex-none md:w-[300px]" />
           <Leader wrap={wrap} phone={phone} box={box} target={s.at} deps={[active]} />
         </div>
       </div>

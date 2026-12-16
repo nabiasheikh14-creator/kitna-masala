@@ -4,7 +4,7 @@ import * as React from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "./ui/utils";
-import { CalloutBox, Leader, Scaled, usePhoneFit } from "./Callout";
+import { CalloutBox, Leader, Scaled, scrollToPart, usePhoneFit } from "./Callout";
 
 const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 const PALE = [236, 222, 186], GOLD = [196, 112, 38], DEEP = [140, 66, 20];
@@ -80,7 +80,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
   const note = NOTES[Math.min(n, NOTES.length - 1)];
 
   return (
-    <section id="ammi" ref={ref} className="relative h-[260svh] bg-primary text-primary-foreground">
+    <section id="ammi" ref={ref} className="relative h-[200svh] bg-primary text-primary-foreground">
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
         <div className="km-linen absolute inset-0" aria-hidden />
         <div aria-hidden className="absolute left-1/2 top-[58%] h-[70vh] w-[70vh] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background] duration-500"
@@ -93,8 +93,8 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
         </div>
 
         <div ref={wrap} className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-row items-center justify-center gap-4 px-5 pb-4 md:flex-row md:gap-28 md:px-8">
-          <div ref={phone} className="relative mx-auto shrink-0" style={{ height: phoneH ?? "min(86vw, calc(100svh - 250px), 600px)", aspectRatio: "9 / 19" }}>
-            <div className="absolute inset-0 rounded-[40px] bg-[#120b09] p-[8px] shadow-[0_50px_90px_-30px_rgba(0,0,0,.7),inset_0_0_0_1.5px_rgba(255,255,255,.08)]">
+          <div ref={phone} role="img" aria-label="A phone comparing your pot with the same step from a real kitchen" className="relative mx-auto shrink-0" style={{ height: phoneH ?? "min(86vw, calc(100svh - 250px), 600px)", aspectRatio: "9 / 19" }}>
+            <div aria-hidden className="absolute inset-0 rounded-[40px] bg-[#120b09] p-[8px] shadow-[0_50px_90px_-30px_rgba(0,0,0,.7),inset_0_0_0_1.5px_rgba(255,255,255,.08)]">
               <div className="relative h-full overflow-hidden rounded-[32px] bg-[#2E1512]">
                <Scaled>
                 <div className="relative flex h-full flex-col">
@@ -128,9 +128,9 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-3 md:w-[300px] md:flex-none md:gap-4">
-            <CalloutBox boxRef={box} step={n + 1} kicker={`${n + 1} of ${NOTES.length}`} total={NOTES.length} title={note.t} body={note.d} tone="cream" />
+            <CalloutBox boxRef={box} step={n + 1} onPick={(i) => scrollToPart(ref.current, i, NOTES.length)} kicker={`${n + 1} of ${NOTES.length}`} total={NOTES.length} title={note.t} body={note.d} tone="cream" />
             <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
-              <Button variant="brand" onClick={onTry} className="max-md:h-9 max-md:px-3 max-md:text-[13px]">Try it on a step <ArrowRight /></Button>
+              <Button variant="brand" onClick={onTry} className="h-11 max-md:px-3 max-md:text-[13px]">Try it on a step <ArrowRight /></Button>
               <span className={cn("whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-extrabold transition-colors duration-500 md:hidden",
                 match ? "bg-brand text-brand-foreground" : "bg-[#F3E8CC] text-foreground")}>{match ? "They match ✓" : `Not yet · ${mins} min`}</span>
             </div>

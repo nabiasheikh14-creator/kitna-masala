@@ -7,6 +7,23 @@ import { Button } from "./ui/button";
 import { cn } from "./ui/utils";
 import { masala, type Settings } from "./data";
 import { Frac } from "./ui/frac";
+import qrcode from "qrcode-generator";
+
+/** On a laptop the webcam faces you, not the counter: send people to their phone instead. */
+function DesktopQR() {
+  const svg = React.useMemo(() => {
+    const q = qrcode(0, "M");
+    q.addData(location.origin + "/#/scan");
+    q.make();
+    return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
+  }, []);
+  return (
+    <div className="km-rise mt-8 hidden items-center gap-4 md:flex" style={{ ["--d" as any]: "820ms" }}>
+      <div className="size-[88px] shrink-0 rounded-md bg-[#FBF6E9] p-2 [&_path]:fill-[#2E1512] [&_rect]:fill-transparent" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
+      <p className="max-w-[16rem] text-[14px] leading-5 opacity-80"><span className="font-bold opacity-100">On a laptop?</span> Scan this with your phone. The camera works best pointed at the box on your counter.</p>
+    </div>
+  );
+}
 
 const SERVES = [1, 2, 4, 6];
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -170,8 +187,8 @@ function Seal({ className }: { className?: string }) {
 export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Partial<Settings>) => void; onStart: () => void; onRecipe: () => void }) {
   const [auto, setAuto] = React.useState(() => !reduced());
   const [demo, setDemo] = React.useState(2);
-  const serves = auto ? demo : s.serves;
-  const m = masala({ serves, spice: auto ? "normal" : s.spice });
+  const serves = demo; // a demo: it never changes your real settings
+  const m = masala({ serves, spice: "normal" });
 
   React.useEffect(() => {
     if (!auto) return;
@@ -179,7 +196,7 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
     return () => clearInterval(t);
   }, [auto]);
 
-  const pick = (n: number) => { setAuto(false); set({ serves: n }); };
+  const pick = (n: number) => { setAuto(false); setDemo(n); };
 
   return (
     <section className="km-hero relative isolate overflow-hidden bg-primary text-primary-foreground">
@@ -201,10 +218,13 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
           <div className="km-rise mt-9 grid grid-cols-2 gap-2 sm:flex sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
             <Button variant="brand" size="lg" onClick={onStart} className="px-4 sm:px-6"><Camera /> Start camera</Button>
             <Button size="lg" onClick={onRecipe} className="border border-primary-foreground/30 bg-transparent px-4 text-primary-foreground hover:bg-primary-foreground/10 sm:px-6">
-              <span className="hidden sm:inline">No box?&nbsp;</span>See the recipe
+              See the recipe
             </Button>
           </div>
-          <p className="km-rise mt-4 text-[13px] opacity-55" style={{ ["--d" as any]: "760ms" }}>Works in your phone's browser, no app to download.</p>
+          <p className="km-rise mt-4 max-w-[30rem] text-[13.5px] leading-5 opacity-70" style={{ ["--d" as any]: "760ms" }}>
+            Works with the <strong className="font-bold opacity-100">Shan Special Bombay Biryani</strong> box for now, in your phone's browser. No app to download.
+          </p>
+          <DesktopQR />
         </div>
 
         {/* the specimen card */}
@@ -220,15 +240,14 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
                       <p key={m.fraction} className="km-tick text-[52px] font-extrabold leading-none tracking-[-0.02em]"><Frac num={m.num} den={m.den} /></p>
                       <p className="mt-1 text-[13px] font-semibold text-muted-foreground">sachet · about {m.grams} g</p>
                     </div>
-                    <p key={m.urdu} dir="rtl" lang="ur" className="km-tick pb-1 text-right font-urdu text-[17px] leading-8">{m.urdu}</p>
                   </div>
                   <div className="mt-4">
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Cooking for</p>
+                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Try it: cooking for</p>
                     <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Cooking for">
                       {SERVES.map((n) => (
                         <button
                           key={n} role="radio" aria-checked={serves === n} onClick={() => pick(n)}
-                          className={cn("relative h-10 overflow-hidden rounded-md border text-[15px] font-bold transition-colors",
+                          className={cn("relative h-11 overflow-hidden rounded-md border text-[15px] font-bold transition-colors",
                             serves === n ? "border-foreground bg-foreground text-background" : "border-border bg-transparent hover:bg-accent")}
                         >
                           {n}
