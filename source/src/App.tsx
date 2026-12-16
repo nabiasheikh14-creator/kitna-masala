@@ -97,8 +97,8 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
 
 /** Step text with **bold** for what you need to catch at a glance. */
 function Rich({ text }: { text: string }) {
-  // A bold phrase with a number in it ("on low for 5 to 10 minutes", "1 1/3 cups") never breaks across lines
-  const keep = (t: string) => (/\d/.test(t) ? t.replace(/ /g, "\u00a0") : t);
+  // A bold phrase (an amount, a time, "the rest of the rice") never breaks across lines
+  const keep = (t: string) => (/\d/.test(t) || t.split(" ").length <= 5 ? t.replace(/ /g, "\u00a0") : t);
   return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-bold text-foreground">{keep(part)}</strong> : part))}</>;
 }
 
