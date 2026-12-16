@@ -391,7 +391,7 @@ function VideoStill({ at }: { at: number }) {
   }, []);
 
   React.useEffect(() => {
-    let player: any, gone = false, poll: any;
+    let player: any, gone = false, poll: any, safety: any;
     const from = Math.max(0, at - 2.5);
     setHeld(false);
     loadYouTube().then((YT) => {
@@ -402,13 +402,17 @@ function VideoStill({ at }: { at: number }) {
         width: "100%", height: "100%",
         playerVars: { start: Math.floor(from), autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, disablekb: 1, iv_load_policy: 3, fs: 0 },
         events: {
-          onReady: (e: any) => { e.target.mute(); e.target.seekTo(from, true); e.target.playVideo(); },
+          onReady: (e: any) => {
+            e.target.mute(); e.target.seekTo(from, true); e.target.playVideo();
+            // If playback stalls, jump straight to the frame and show it anyway
+            safety = setTimeout(() => { if (gone) return; clearInterval(poll); try { e.target.seekTo(at, true); e.target.pauseVideo(); } catch { /* */ } setHeld(true); }, 5000);
+          },
           // A frame only shows once the video has played, so play, then hold it
           onStateChange: (e: any) => {
             // Play hidden for a moment so YouTube's own title fades, then stop on the frame
             if (e.data === YT.PlayerState.PLAYING && !poll) {
               poll = setInterval(() => {
-                if ((e.target.getCurrentTime?.() ?? 0) >= at - 0.05) { clearInterval(poll); e.target.pauseVideo(); setTimeout(() => !gone && setHeld(true), 400); }
+                if ((e.target.getCurrentTime?.() ?? 0) >= at - 0.05) { clearInterval(poll); clearTimeout(safety); e.target.pauseVideo(); setTimeout(() => !gone && setHeld(true), 400); }
               }, 50);
             }
           },
@@ -416,7 +420,7 @@ function VideoStill({ at }: { at: number }) {
         },
       });
     }).catch(() => setFailed(true));
-    return () => { gone = true; clearInterval(poll); try { player?.destroy?.(); } catch { /* gone */ } };
+    return () => { gone = true; clearInterval(poll); clearTimeout(safety); try { player?.destroy?.(); } catch { /* gone */ } };
   }, [at]);
 
   return (
