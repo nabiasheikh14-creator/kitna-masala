@@ -30,8 +30,8 @@ export function SachetGauge({ value, tone = "normal", className, ...props }: Sac
 }
 
 export interface MeasureProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** The share as people read it: "⅓", "½", "1". */
-  fraction: string;
+  /** The share as people read it, drawn with <Frac> from plain digits. */
+  fraction: React.ReactNode;
   /** The same share as a number, 0–1, for the gauge. */
   value: number;
   grams: number;

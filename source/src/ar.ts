@@ -106,6 +106,27 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
 
 const C = { ink: "#2E1512", cream: "#F3E8CC", paper: "#FBF6E9", carrot: "#F96015", muted: "#6B5244" };
 
+/** "2/3 sachet", centred: a small numerator, slash and denominator in the same font,
+    so every fraction has the same width rhythm. */
+function drawAmount(ctx: CanvasRenderingContext2D, num: number, den: number, cx: number, base: number, size: number) {
+  const F = (px: number, w = 800) => `${w} ${px}px 'Nunito Sans', sans-serif`;
+  const small = Math.round(size * 0.58);
+  const word = " sachet";
+  const parts: { t: string; font: string; dy: number }[] = den === 1
+    ? [{ t: String(num), font: F(size), dy: 0 }]
+    : [
+        { t: String(num), font: F(small), dy: -size * 0.33 },
+        { t: "/", font: F(size, 500), dy: 0 },
+        { t: String(den), font: F(small), dy: 0 },
+      ];
+  parts.push({ t: word, font: F(size), dy: 0 });
+  const widths = parts.map((p) => { ctx.font = p.font; return ctx.measureText(p.t).width; });
+  let x = cx - widths.reduce((a, b) => a + b, 0) / 2;
+  ctx.textAlign = "left";
+  parts.forEach((p, i) => { ctx.font = p.font; ctx.fillText(p.t, x, base + p.dy); x += widths[i]; });
+  ctx.textAlign = "center";
+}
+
 export function drawOverlay(s: Settings) {
   const c = document.getElementById("km-fill") as HTMLCanvasElement | null;
   if (!c) return;
@@ -140,8 +161,7 @@ export function drawOverlay(s: Settings) {
   ctx.font = "800 24px 'Nunito Sans', sans-serif";
   ctx.fillText("B A S   I T N A", W / 2, by + bh * 0.2);
   ctx.fillStyle = C.ink;
-  ctx.font = "800 84px 'Nunito Sans', sans-serif";
-  ctx.fillText(`${m.fraction} sachet`, W / 2, by + bh * 0.52);
+  drawAmount(ctx, m.num, m.den, W / 2, by + bh * 0.52, 84);
   ctx.fillStyle = C.muted;
   ctx.font = "600 28px 'Nunito Sans', sans-serif";
   ctx.fillText(`About ${m.grams} g · for ${s.serves}${s.spice === "mild" ? " · mild" : ""}`, W / 2, by + bh * 0.7);

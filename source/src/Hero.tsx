@@ -6,6 +6,7 @@ import { Camera } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "./ui/utils";
 import { masala, type Settings } from "./data";
+import { Frac } from "./ui/frac";
 
 const SERVES = [1, 2, 4, 6];
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -216,7 +217,7 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
                   <div className="mx-auto mt-2 w-[62%]"><Sachet value={m.value} /></div>
                   <div className="mt-4 flex items-end justify-between gap-3 border-t border-foreground/15 pt-4">
                     <div aria-live="polite">
-                      <p key={m.fraction} className="km-tick text-[52px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{m.fraction}</p>
+                      <p key={m.fraction} className="km-tick text-[52px] font-extrabold leading-none tracking-[-0.02em]"><Frac num={m.num} den={m.den} /></p>
                       <p className="mt-1 text-[13px] font-semibold text-muted-foreground">sachet · about {m.grams} g</p>
                     </div>
                     <p key={m.urdu} dir="rtl" lang="ur" className="km-tick pb-1 text-right font-urdu text-[17px] leading-8">{m.urdu}</p>

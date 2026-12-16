@@ -6,6 +6,7 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Measure } from "./ui/measure";
+import { Frac } from "./ui/frac";
 import { IngredientList } from "./ui/ingredient-list";
 import { Progress } from "./ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
@@ -89,6 +90,16 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
   return <div ref={ref} style={{ transitionDelay: `${delay}ms` }} className={cn("km-reveal", shown && "km-in", className)}>{children}</div>;
 }
 
+/** Two clear choices, one always selected: the box's own heat, or half the masala. */
+function SpiceSwitch({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) {
+  return (
+    <ToggleGroup type="single" value={s.spice} onValueChange={(v) => v && set({ spice: v as Settings["spice"] })} className="grid grid-cols-2" aria-label="Spice">
+      <ToggleGroupItem value="normal">Full spice</ToggleGroupItem>
+      <ToggleGroupItem value="mild">Mild</ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+
 function ServesPicker({ s, set, className }: { s: Settings; set: (p: Partial<Settings>) => void; className?: string }) {
   return (
     <div className={cn("grid gap-4", className)}>
@@ -100,10 +111,7 @@ function ServesPicker({ s, set, className }: { s: Settings; set: (p: Partial<Set
       </div>
       <div>
         <Label className="mb-2">Spice</Label>
-        <ToggleGroup type="single" value={s.spice} onValueChange={(v) => v && set({ spice: v as Settings["spice"] })} className="grid grid-cols-2">
-          <ToggleGroupItem value="normal">As on the box</ToggleGroupItem>
-          <ToggleGroupItem value="mild">Mild</ToggleGroupItem>
-        </ToggleGroup>
+        <SpiceSwitch s={s} set={set} />
       </div>
     </div>
   );
@@ -241,15 +249,14 @@ function Scan({ s, set }: { s: Settings; set: (p: Partial<Settings>) => void }) 
             </div>
           </div>
         ) : null}
-        <div className="flex items-center gap-2">
-          <ToggleGroup type="single" value={String(s.serves)} onValueChange={(v) => v && set({ serves: Number(v) })} className="grid flex-1 grid-cols-4" aria-label="Cooking for">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
+          <span className="text-[13px] font-semibold text-muted-foreground">People</span>
+          <ToggleGroup type="single" value={String(s.serves)} onValueChange={(v) => v && set({ serves: Number(v) })} className="grid grid-cols-4" aria-label="Cooking for">
             {[1, 2, 4, 6].map((n) => <ToggleGroupItem key={n} value={String(n)} aria-label={`${n} people`}>{n}</ToggleGroupItem>)}
           </ToggleGroup>
-          <ToggleGroup type="single" value={s.spice === "mild" ? "mild" : ""} onValueChange={(v) => set({ spice: v === "mild" ? "mild" : "normal" })}>
-            <ToggleGroupItem value="mild" className="px-4">Mild</ToggleGroupItem>
-          </ToggleGroup>
+          <span className="text-[13px] font-semibold text-muted-foreground">Spice</span>
+          <SpiceSwitch s={s} set={set} />
         </div>
-        <p className="mt-2 text-[12px] text-muted-foreground">Cooking for {s.serves} {s.serves === 1 ? "person" : "people"}{s.spice === "mild" ? ", mild" : ""}</p>
         <div className="mt-4 flex gap-2">
           {phase === "error"
             ? <Button variant="outline" size="lg" onClick={() => { setPhase("starting"); startAr(); }}><RotateCcw /> Retry</Button>
@@ -484,7 +491,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
             <Label className="text-brand-ink">{RECIPE.brand}</Label>
             <h1 className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-[-0.025em]">{RECIPE.name}</h1>
             <Urdu className="mt-1 text-[22px] leading-[44px] text-muted-foreground">{RECIPE.urdu}</Urdu>
-            <Measure className="mt-6" fraction={m.fraction} value={m.value} grams={m.grams} serves={s.serves} tone={s.spice} urdu={m.urdu} />
+            <Measure className="mt-6" fraction={<Frac num={m.num} den={m.den} />} value={m.value} grams={m.grams} serves={s.serves} tone={s.spice} urdu={m.urdu} />
             {s.spice === "mild" ? (
               <Alert variant="tip" className="mt-3">
                 <AlertTitle>Add a little salt</AlertTitle>

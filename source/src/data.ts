@@ -72,7 +72,7 @@ export function steps(f: number): Step[] {
     {
       title: "Boil the rice",
       ur: "چاول نمک والے پانی میں تین چوتھائی ابالیں",
-      body: `In a separate pot, boil ${Math.max(1, Math.round(3 * f * 2) / 2)} L of water with ${Math.max(1, Math.round(9 * f))} tsp salt. Add the soaked rice and boil until ¾ cooked. Drain well.`,
+      body: `In a separate pot, boil ${Math.max(1, Math.round(3 * f * 2) / 2)} L of water with ${Math.max(1, Math.round(9 * f))} tsp salt. Add the soaked rice and boil until three-quarters cooked. Drain well.`,
       look: "Pinch a grain: soft outside, a small hard white centre.",
       tip: "",
       ref: "refs/step3.jpg",
@@ -94,10 +94,12 @@ export function steps(f: number): Step[] {
 
 export const share = (s: Settings) => s.serves / RECIPE.sachetServes;
 
-const NICE: [number, string, string][] = [
-  [1 / 12, "1/12", "ساشے کا بارہواں حصہ"], [1 / 6, "⅙", "ساشے کا چھٹا حصہ"], [1 / 4, "¼", "چوتھائی ساشے"],
-  [1 / 3, "⅓", "ایک تہائی ساشے"], [1 / 2, "½", "آدھا ساشے"], [2 / 3, "⅔", "دو تہائی ساشے"],
-  [3 / 4, "¾", "تین چوتھائی ساشے"], [1, "1", "پورا ساشے"],
+/* [value, numerator, denominator, Urdu]. Fractions are drawn from plain digits (see Frac),
+   never the ⅙-style characters, which most fonts lack and phones fill in from other fonts. */
+const NICE: [number, number, number, string][] = [
+  [1 / 12, 1, 12, "ساشے کا بارہواں حصہ"], [1 / 6, 1, 6, "ساشے کا چھٹا حصہ"], [1 / 4, 1, 4, "چوتھائی ساشے"],
+  [1 / 3, 1, 3, "ایک تہائی ساشے"], [1 / 2, 1, 2, "آدھا ساشے"], [2 / 3, 2, 3, "دو تہائی ساشے"],
+  [3 / 4, 3, 4, "تین چوتھائی ساشے"], [1, 1, 1, "پورا ساشے"],
 ];
 
 export function masala(s: Settings) {
@@ -105,15 +107,15 @@ export function masala(s: Settings) {
   if (s.spice === "mild") f /= 2;
   f = Math.min(1, f);
   const nice = NICE.reduce((b, n) => (Math.abs(n[0] - f) < Math.abs(b[0] - f) ? n : b));
-  return { value: f, fraction: nice[1], urdu: nice[2], grams: Math.max(5, Math.round((RECIPE.sachetGrams * f) / 5) * 5) };
+  return { value: f, num: nice[1], den: nice[2], fraction: nice[2] === 1 ? String(nice[1]) : `${nice[1]}/${nice[2]}`, urdu: nice[3], grams: Math.max(5, Math.round((RECIPE.sachetGrams * f) / 5) * 5) };
 }
 
 export function cups(x: number) {
   const whole = Math.floor(x + 1e-9), rest = x - whole;
-  const fr = ([[0, ""], [1 / 4, "¼"], [1 / 3, "⅓"], [1 / 2, "½"], [2 / 3, "⅔"], [3 / 4, "¾"], [1, ""]] as [number, string][])
+  const fr = ([[0, ""], [1 / 4, "1/4"], [1 / 3, "1/3"], [1 / 2, "1/2"], [2 / 3, "2/3"], [3 / 4, "3/4"], [1, ""]] as [number, string][])
     .reduce((b, n) => (Math.abs(n[0] - rest) < Math.abs(b[0] - rest) ? n : b));
   const w = whole + (fr[0] === 1 ? 1 : 0);
-  return `${(w ? String(w) : "") + fr[1] || "a little"} cup${x > 1.01 ? "s" : ""}`;
+  return `${[w ? String(w) : "", fr[1]].filter(Boolean).join(" ") || "a little"} cup${x > 1.01 ? "s" : ""}`;
 }
 
 export function qty(i: { qty: number; unit: string }, s: Settings) {

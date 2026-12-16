@@ -88,3 +88,27 @@ export function Scaled({ w = 250, children }: { w?: number; children: React.Reac
     </div>
   );
 }
+
+/** The tallest the phone can be inside its stage while leaving room for the callout beside it.
+    Measured, not guessed, so on every phone the whole stage fits on one screen. */
+export function usePhoneFit(stage: React.RefObject<HTMLElement>, opts: { boxMin?: number; pad?: number; max?: number } = {}) {
+  const { boxMin = 150, pad = 20, max = 600 } = opts;
+  const [h, setH] = React.useState<number | null>(null);
+  React.useLayoutEffect(() => {
+    const el = stage.current; if (!el) return;
+    const fit = () => {
+      const cs = getComputedStyle(el);
+      const innerH = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const innerW = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const wide = innerWidth >= 768;
+      const byHeight = innerH - pad;
+      const byWidth = wide ? Infinity : ((innerW - 16 - boxMin) * 19) / 9; // leave room for the box beside it
+      setH(Math.max(220, Math.min(max, byHeight, byWidth)));
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    addEventListener("resize", fit);
+    return () => { ro.disconnect(); removeEventListener("resize", fit); };
+  }, [stage, boxMin, pad, max]);
+  return h;
+}

@@ -4,7 +4,7 @@ import * as React from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "./ui/utils";
-import { CalloutBox, Leader, Scaled } from "./Callout";
+import { CalloutBox, Leader, Scaled, usePhoneFit } from "./Callout";
 
 const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 const PALE = [236, 222, 186], GOLD = [196, 112, 38], DEEP = [140, 66, 20];
@@ -70,9 +70,10 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
   const wrap = React.useRef<HTMLDivElement>(null);
   const phone = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLDivElement>(null);
+  const phoneH = usePhoneFit(wrap, { boxMin: 150 });
   const NOTES = [
     { t: "Your pot, live", d: "The top half is your camera, pointed into the pan.", at: [0.5, 0.33] as [number, number] },
-    { t: "Someone else's pot, same moment", d: "Underneath, a real kitchen at this exact step, on loop. Ammi's own photos go here next.", at: [0.5, 0.64] as [number, number] },
+    { t: "Same step, real kitchen", d: "Underneath, a real kitchen at this exact step, on loop. Ammi's own photos go here next.", at: [0.5, 0.64] as [number, number] },
     { t: "What you're looking for", d: "In plain words, so you're not guessing what “the oil separates” means.", at: [0.35, 0.915] as [number, number] },
   ];
   const n = Math.min(NOTES.length - 1, Math.floor(Math.min(p, 0.999) / 0.8 * NOTES.length));
@@ -92,7 +93,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
         </div>
 
         <div ref={wrap} className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-row items-center justify-center gap-4 px-5 pb-4 md:flex-row md:gap-28 md:px-8">
-          <div ref={phone} className="relative mx-auto shrink-0" style={{ height: "min(86vw, calc(100svh - 250px), 600px)", aspectRatio: "9 / 19" }}>
+          <div ref={phone} className="relative mx-auto shrink-0" style={{ height: phoneH ?? "min(86vw, calc(100svh - 250px), 600px)", aspectRatio: "9 / 19" }}>
             <div className="absolute inset-0 rounded-[40px] bg-[#120b09] p-[8px] shadow-[0_50px_90px_-30px_rgba(0,0,0,.7),inset_0_0_0_1.5px_rgba(255,255,255,.08)]">
               <div className="relative h-full overflow-hidden rounded-[32px] bg-[#2E1512]">
                <Scaled>

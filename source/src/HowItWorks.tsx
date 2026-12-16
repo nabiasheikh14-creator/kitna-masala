@@ -4,7 +4,8 @@
 import * as React from "react";
 import { cn } from "./ui/utils";
 import { masala } from "./data";
-import { CalloutBox, Leader, Scaled } from "./Callout";
+import { Frac } from "./ui/frac";
+import { CalloutBox, Leader, Scaled, usePhoneFit } from "./Callout";
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -52,7 +53,7 @@ function ScreenMeasure({ on }: { on: boolean }) {
         <div className="absolute inset-x-[16%] border-t-2 border-dashed border-[#FBF6E9] transition-[top] duration-700 ease-out" style={{ top: `${8 + 34 * (1 - m.value)}%` }} />
         <div className="absolute inset-x-[10%] bottom-[9%] rounded-md bg-[#FBF6E9] px-2 py-2 text-center text-foreground">
           <p className="text-[8px] font-extrabold tracking-[0.3em] text-brand-ink">BAS ITNA</p>
-          <p key={m.fraction} className="km-tick text-[22px] font-extrabold leading-tight tracking-[-0.03em]">{m.fraction} sachet</p>
+          <p key={m.fraction} className="km-tick text-[22px] font-extrabold leading-tight tracking-[-0.02em]"><Frac num={m.num} den={m.den} /> sachet</p>
           <p className="text-[9px] font-semibold text-muted-foreground">about {m.grams} g · for {SERVES[i]}</p>
         </div>
       </div>
@@ -103,9 +104,9 @@ function ScreenCook({ on }: { on: boolean }) {
   );
 }
 
-const Phone = React.forwardRef<HTMLDivElement, { active: number }>(({ active }, ref) => (
+const Phone = React.forwardRef<HTMLDivElement, { active: number; height: number | null }>(({ active, height }, ref) => (
   <div ref={ref} className="km-phone relative rounded-[36px] bg-[#1a0f0c] p-[8px] shadow-[0_50px_80px_-30px_rgba(46,21,18,.55),inset_0_0_0_1.5px_rgba(255,255,255,.08)]"
-    style={{ height: "min(86vw, calc(100svh - 245px), 600px)", aspectRatio: "9 / 19" }}>
+    style={{ height: height ?? "min(86vw, calc(100svh - 245px), 600px)", aspectRatio: "9 / 19" }}>
     <div className="relative h-full w-full overflow-hidden rounded-[29px]">
       <Scaled>
         {[ScreenScan, ScreenMeasure, ScreenCook].map((S, i) => (
@@ -132,6 +133,7 @@ export function HowItWorks() {
   const phone = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLDivElement>(null);
   const [active, setActive] = React.useState(0);
+  const phoneH = usePhoneFit(wrap, { boxMin: 150 });
 
   React.useEffect(() => {
     let raf = 0;
@@ -161,7 +163,7 @@ export function HowItWorks() {
         <div ref={wrap} className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-row items-center justify-center gap-4 px-5 pb-4 md:gap-28 md:px-8">
           <div className="relative shrink-0">
             <div aria-hidden className="km-glow absolute left-1/2 top-1/2 h-[140%] w-[200%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
-            <Phone ref={phone} active={active} />
+            <Phone ref={phone} active={active} height={phoneH} />
           </div>
           <CalloutBox boxRef={box} step={active + 1} total={STEPS.length} title={s.t} body={s.d} className="min-w-0 flex-1 md:max-w-[300px] md:flex-none md:w-[300px]" />
           <Leader wrap={wrap} phone={phone} box={box} target={s.at} deps={[active]} />

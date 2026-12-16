@@ -170,3 +170,9 @@ html.km-scan #km-ar { display: block; }
 }
 @keyframes km-draw { to { stroke-dashoffset: 0; } }
 @keyframes km-ring { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+
+/* ================= Fractions ================= */
+.km-frac { display: inline-flex; align-items: flex-start; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: 0; }
+.km-frac-n { font-size: .58em; line-height: 1; }
+.km-frac-s { font-size: 1em; line-height: 1; margin: 0 .02em; font-weight: 500; opacity: .9; transform: translateY(-.02em); }
+.km-frac-d { font-size: .58em; line-height: 1; align-self: flex-end; }
