@@ -352,6 +352,23 @@ function TimerBar({ page, steps: all }: { page: number; steps: { title: string }
   );
 }
 
+/* The camera for Compare is asked for inside the tap itself: iOS Safari treats a camera
+   started from a tap as wanted, and one started later as background video it may black out. */
+let pendingCam: Promise<MediaStream> | null = null;
+function releaseOtherCameras(keep?: HTMLVideoElement | null) {
+  stopAr();
+  document.querySelectorAll("video").forEach((el) => {
+    if (el === keep) return;
+    ((el as HTMLVideoElement).srcObject as MediaStream | null)?.getTracks?.().forEach((t) => t.stop());
+  });
+}
+function askCamera() {
+  releaseOtherCameras();
+  pendingCam = navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  pendingCam.catch(() => {});
+  return pendingCam;
+}
+
 function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: string; photo: string; onClose: () => void }) {
   const video = React.useRef<HTMLVideoElement>(null);
   const [err, setErr] = React.useState("");
@@ -373,15 +390,16 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
     clearTimeout(watch.current);
     // Let go of every other camera feed on the page first (the scanner's included):
     // iOS gives the camera to one feed at a time and blacks out the others.
-    document.querySelectorAll("video").forEach((el) => {
-      if (el === video.current) return;
-      const so = (el as HTMLVideoElement).srcObject as MediaStream | null;
-      so?.getTracks?.().forEach((t) => t.stop());
-    });
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
+    let ask = pendingCam;
+    pendingCam = null;
+    if (!ask) {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+      ask = askCamera();
+      pendingCam = null;
+    }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      const stream = await ask;
       const v = video.current;
       if (!v) { stream.getTracks().forEach((t) => t.stop()); return; }
       streamRef.current = stream;
@@ -410,8 +428,8 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
 
   React.useEffect(() => {
     let dead = false;
-    stopAr(); // the scanner never holds the camera while we do
-    const t = setTimeout(() => !dead && openCamera(), 250);
+    openCamera();
+    const t = 0 as any;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", esc);
     const prev = document.body.style.overflow;
@@ -426,9 +444,9 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
         <p className="text-[15px] font-bold">Compare your pot</p>
         <Button variant="secondary" size="icon" className="size-11 rounded-full" aria-label="Close" onClick={onClose}><X /></Button>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)] gap-2 px-2">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-2 px-2">
         <div className="relative overflow-hidden rounded-lg bg-black">
-          <video ref={video} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" />
+          <video ref={video} playsInline muted autoPlay className="block h-full w-full object-cover" />
           {err || needTap ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm">
               {err ? <p>{err}</p> : null}
@@ -540,7 +558,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
             {step.tip ? (
               <Alert variant="tip" className="mt-3"><AlertTitle>Ammi says</AlertTitle><AlertDescription>{step.tip}</AlertDescription></Alert>
             ) : null}
-            <Button variant="outline" size="lg" className="mt-4 h-12 w-full" onClick={() => setCompare(true)}><Columns2 /> Compare your pot</Button>
+            <Button variant="outline" size="lg" className="mt-4 h-12 w-full" onClick={() => { askCamera(); setCompare(true); }}><Columns2 /> Compare your pot</Button>
             {page === total ? (
               <div className="mt-10 rounded-lg bg-foreground px-5 py-6 text-background">
                 <p className="text-[26px] font-extrabold leading-8 tracking-[-0.02em]">Khana tayyar hai.</p>
