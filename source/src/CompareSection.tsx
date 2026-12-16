@@ -4,7 +4,7 @@ import * as React from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "./ui/utils";
-import { CalloutBox, Leader } from "./Callout";
+import { CalloutBox, Leader, Scaled } from "./Callout";
 
 const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 const PALE = [236, 222, 186], GOLD = [196, 112, 38], DEEP = [140, 66, 20];
@@ -71,9 +71,9 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
   const phone = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLDivElement>(null);
   const NOTES = [
-    { t: "Your pot, live", d: "The top half is your camera, pointed into the pan.", at: [0.5, 0.33] as [number, number] },
-    { t: "Someone else's pot, same moment", d: "Underneath, a real kitchen at this exact step, on loop. Ammi's own photos go here next.", at: [0.5, 0.64] as [number, number] },
-    { t: "What you're looking for", d: "In plain words, so you're not guessing what “the oil separates” means.", at: [0.35, 0.915] as [number, number] },
+    { t: "Your pot, live", d: "The top half is your camera, pointed into the pan.", at: [0.5, 0.33] as [number, number] },
+    { t: "Someone else's pot, same moment", d: "Underneath, a real kitchen at this exact step, on loop. Ammi's own photos go here next.", at: [0.5, 0.64] as [number, number] },
+    { t: "What you're looking for", d: "In plain words, so you're not guessing what “the oil separates” means.", at: [0.35, 0.915] as [number, number] },
   ];
   const n = Math.min(NOTES.length - 1, Math.floor(Math.min(p, 0.999) / 0.8 * NOTES.length));
   const note = NOTES[Math.min(n, NOTES.length - 1)];
@@ -85,19 +85,21 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
         <div aria-hidden className="absolute left-1/2 top-[58%] h-[70vh] w-[70vh] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background] duration-500"
           style={{ background: `radial-gradient(circle, rgba(249,96,21,${0.1 + t * 0.18}), transparent 65%)` }} />
 
-        <div className="relative mx-auto w-full max-w-6xl px-5 pt-20 md:px-8 md:pt-24">
-          <h2 className="max-w-2xl text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
-            “Bhuno until the oil separates.” <span className="text-brand">Okay, but what does that look like?</span>
+        <div className="relative mx-auto w-full max-w-6xl px-5 pt-[76px] md:px-8 md:pt-24">
+          <h2 className="max-w-2xl text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
+            “Bhuno until the oil separates.” <span className="text-brand">Okay, but what does that look like?</span>
           </h2>
         </div>
 
-        <div ref={wrap} className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-10 px-5 pb-6 md:flex-row md:gap-28 md:px-8">
-          <div ref={phone} className="relative mx-auto shrink-0" style={{ height: "min(49svh, 600px)", aspectRatio: "9 / 19" }}>
+        <div ref={wrap} className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-row items-center justify-center gap-4 px-5 pb-4 md:flex-row md:gap-28 md:px-8">
+          <div ref={phone} className="relative mx-auto shrink-0" style={{ height: "min(86vw, calc(100svh - 250px), 600px)", aspectRatio: "9 / 19" }}>
             <div className="absolute inset-0 rounded-[40px] bg-[#120b09] p-[8px] shadow-[0_50px_90px_-30px_rgba(0,0,0,.7),inset_0_0_0_1.5px_rgba(255,255,255,.08)]">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-[32px] bg-[#2E1512]">
+              <div className="relative h-full overflow-hidden rounded-[32px] bg-[#2E1512]">
+               <Scaled>
+                <div className="relative flex h-full flex-col">
                 <div className="absolute left-1/2 top-2 z-10 h-[16px] w-[64px] -translate-x-1/2 rounded-full bg-black" />
                 <div className="flex items-center justify-between px-4 pb-2 pt-8 text-[10px] font-bold">
-                  <span>Compare your pot</span>
+                  <span>Compare your pot</span>
                   <span className="grid size-5 place-items-center rounded-full bg-[#F3E8CC] text-foreground"><X className="size-3" /></span>
                 </div>
                 <div className="grid flex-1 grid-rows-2 gap-1.5 px-1.5">
@@ -113,6 +115,8 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
                   <p className="text-[7px] font-bold uppercase tracking-[0.14em] opacity-60">Look for</p>
                   <p className="text-[10px] font-semibold leading-[14px]">Deep golden onions, and oil shining at the edges of the pan.</p>
                 </div>
+                </div>
+               </Scaled>
               </div>
             </div>
             {/* the verdict, outside the phone: the cook decides, the app doesn't */}
@@ -122,10 +126,10 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
             </div>
           </div>
 
-          <div className="flex w-full max-w-[330px] flex-col gap-4 md:max-w-[300px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-3 md:w-[300px] md:flex-none md:gap-4">
             <CalloutBox boxRef={box} step={n + 1} kicker={`${n + 1} of ${NOTES.length}`} total={NOTES.length} title={note.t} body={note.d} tone="cream" />
-            <div className="flex items-center justify-between gap-3">
-              <Button variant="brand" onClick={onTry}>Try it on a step <ArrowRight /></Button>
+            <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+              <Button variant="brand" onClick={onTry} className="max-md:h-9 max-md:px-3 max-md:text-[13px]">Try it on a step <ArrowRight /></Button>
               <span className={cn("whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-extrabold transition-colors duration-500 md:hidden",
                 match ? "bg-brand text-brand-foreground" : "bg-[#F3E8CC] text-foreground")}>{match ? "They match ✓" : `Not yet · ${mins} min`}</span>
             </div>

@@ -104,9 +104,9 @@ export function Library({ onScan }: { onScan: () => void }) {
     <section id="boxes" className="km-pantry relative scroll-mt-16">
       <div className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
         <div className="max-w-xl">
-          <h2 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">Every box in the pantry.</h2>
+          <h2 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">Every box in the pantry.</h2>
           <p className="mt-5 text-[17px] leading-7 text-muted-foreground">
-            For now it only knows one, the Shan Bombay Biryani that's in half the desi cupboards abroad. The other {TOTAL_BOXES - 1} are lined up behind it.
+            For now it only knows one, the Shan Bombay Biryani that's in half the desi cupboards abroad. The other {TOTAL_BOXES - 1} are lined up behind it.
           </p>
         </div>
 

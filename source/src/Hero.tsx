@@ -195,7 +195,7 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
             <span className="km-line"><span className="text-brand" style={{ ["--d" as any]: "380ms" }}>Bas itna.</span></span>
           </h1>
           <p className="km-rise mt-6 max-w-[30rem] text-[17px] leading-7 opacity-80" style={{ ["--d" as any]: "600ms" }}>
-            Ammi never measured. She'd tip the packet, look at the pot, and tip a little more. If you're cooking for two, far from her kitchen, point your phone at the box and it'll show you where to stop.
+            Ammi never measured. She'd tip the packet, look at the pot, and tip a little more. If you're cooking for two, far from her kitchen, point your phone at the box and it'll show you where to stop.
           </p>
           <div className="km-rise mt-9 grid grid-cols-2 gap-2 sm:flex sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
             <Button variant="brand" size="lg" onClick={onStart} className="px-4 sm:px-6"><Camera /> Start camera</Button>
@@ -203,7 +203,7 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
               <span className="hidden sm:inline">No box?&nbsp;</span>See the recipe
             </Button>
           </div>
-          <p className="km-rise mt-4 text-[13px] opacity-55" style={{ ["--d" as any]: "760ms" }}>Works in your phone's browser, no app to download.</p>
+          <p className="km-rise mt-4 text-[13px] opacity-55" style={{ ["--d" as any]: "760ms" }}>Works in your phone's browser, no app to download.</p>
         </div>
 
         {/* the specimen card */}

@@ -4,7 +4,7 @@
 import * as React from "react";
 import { cn } from "./ui/utils";
 import { masala } from "./data";
-import { CalloutBox, Leader } from "./Callout";
+import { CalloutBox, Leader, Scaled } from "./Callout";
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -105,23 +105,25 @@ function ScreenCook({ on }: { on: boolean }) {
 
 const Phone = React.forwardRef<HTMLDivElement, { active: number }>(({ active }, ref) => (
   <div ref={ref} className="km-phone relative rounded-[36px] bg-[#1a0f0c] p-[8px] shadow-[0_50px_80px_-30px_rgba(46,21,18,.55),inset_0_0_0_1.5px_rgba(255,255,255,.08)]"
-    style={{ height: "min(54svh, 600px)", aspectRatio: "9 / 19" }}>
+    style={{ height: "min(86vw, calc(100svh - 245px), 600px)", aspectRatio: "9 / 19" }}>
     <div className="relative h-full w-full overflow-hidden rounded-[29px]">
-      {[ScreenScan, ScreenMeasure, ScreenCook].map((S, i) => (
-        <div key={i} className={cn("km-screen absolute inset-0", active === i && "km-screen-on")} aria-hidden={active !== i}>
-          <S on={active === i} />
-        </div>
-      ))}
-      <div className="absolute left-1/2 top-2 z-10 h-[16px] w-[64px] -translate-x-1/2 rounded-full bg-black" />
+      <Scaled>
+        {[ScreenScan, ScreenMeasure, ScreenCook].map((S, i) => (
+          <div key={i} className={cn("km-screen absolute inset-0", active === i && "km-screen-on")} aria-hidden={active !== i}>
+            <S on={active === i} />
+          </div>
+        ))}
+        <div className="absolute left-1/2 top-2 z-10 h-[16px] w-[64px] -translate-x-1/2 rounded-full bg-black" />
+      </Scaled>
     </div>
   </div>
 ));
 
 /* ---------- The section ---------- */
 const STEPS = [
-  { t: "Point at the box", d: "Hold your phone over the front of the box, in decent light. Give it a second to find it.", at: [0.5, 0.46] as [number, number] },
-  { t: "Say how many are eating", d: "Tap the number of people. Where the line sits on the sachet is where you stop pouring.", at: [0.5, 0.875] as [number, number] },
-  { t: "Put the phone down", d: "The camera switches off and the recipe stays open, with a timer for the long bits.", at: [0.5, 0.445] as [number, number] },
+  { t: "Point at the box", d: "Hold your phone over the front of the box, in decent light. Give it a second to find it.", at: [0.5, 0.46] as [number, number] },
+  { t: "Say how many are eating", d: "Tap the number of people. Where the line sits on the sachet is where you stop pouring.", at: [0.5, 0.875] as [number, number] },
+  { t: "Put the phone down", d: "The camera switches off and the recipe stays open, with a timer for the long bits.", at: [0.5, 0.445] as [number, number] },
 ];
 
 export function HowItWorks() {
@@ -149,19 +151,19 @@ export function HowItWorks() {
   const s = STEPS[active];
   return (
     <section id="how" ref={ref} className="km-how relative h-[330svh]">
-      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-20 md:pt-24">
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-[76px] md:pt-24">
         <div className="mx-auto w-full max-w-6xl px-5 md:px-8">
-          <h2 className="max-w-2xl text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
-            Ammi would just say <span className="text-brand-ink">“andaza se.”</span> Here it is with numbers.
+          <h2 className="max-w-2xl text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
+            Ammi would just say <span className="text-brand-ink">“andaza se.”</span> Here it is with numbers.
           </h2>
         </div>
 
-        <div ref={wrap} className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-12 px-5 pb-6 md:flex-row md:gap-28 md:px-8">
-          <div className="relative">
+        <div ref={wrap} className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-row items-center justify-center gap-4 px-5 pb-4 md:gap-28 md:px-8">
+          <div className="relative shrink-0">
             <div aria-hidden className="km-glow absolute left-1/2 top-1/2 h-[140%] w-[200%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
             <Phone ref={phone} active={active} />
           </div>
-          <CalloutBox boxRef={box} step={active + 1} total={STEPS.length} title={s.t} body={s.d} className="w-full max-w-[330px] md:max-w-[300px]" />
+          <CalloutBox boxRef={box} step={active + 1} total={STEPS.length} title={s.t} body={s.d} className="min-w-0 flex-1 md:max-w-[300px] md:flex-none md:w-[300px]" />
           <Leader wrap={wrap} phone={phone} box={box} target={s.at} deps={[active]} />
         </div>
       </div>

@@ -18,10 +18,10 @@ export function Leader({ wrap, phone, box, target, tone = "ink", deps = [] }: {
       const tx = P.left - W.left + target[0] * P.width, ty = P.top - W.top + target[1] * P.height;
       let d: string;
       if (B.left >= P.right - 8) {           // box to the right of the phone
-        const ax = B.left - W.left, ay = B.top - W.top + 22, ex = P.right - W.left + 28;
+        const ax = B.left - W.left, ay = B.top - W.top + 22, ex = P.right - W.left + Math.min(28, Math.max(6, (B.left - P.right) / 2));
         d = `M${ax} ${ay} H${ex} L${tx} ${ty}`;
       } else if (B.right <= P.left + 8) {    // box to the left
-        const ax = B.right - W.left, ay = B.top - W.top + 22, ex = P.left - W.left - 28;
+        const ax = B.right - W.left, ay = B.top - W.top + 22, ex = P.left - W.left - Math.min(28, Math.max(6, (P.left - B.right) / 2));
         d = `M${ax} ${ay} H${ex} L${tx} ${ty}`;
       } else {                               // box below
         const ax = Math.min(Math.max(tx, B.left - W.left + 24), B.right - W.left - 24), ay = B.top - W.top, ey = P.bottom - W.top + 14;
@@ -52,20 +52,39 @@ export function CalloutBox({ step, title, body, total, tone = "ink", className, 
   kicker?: string; step: number; title: string; body: string; total: number; tone?: "ink" | "cream"; className?: string; boxRef: React.RefObject<HTMLDivElement>;
 }) {
   return (
-    <div ref={boxRef} className={cn("relative z-10 rounded-md border px-4 py-3.5",
+    <div ref={boxRef} className={cn("relative z-10 rounded-md border px-3 py-3 md:px-4 md:py-3.5",
       tone === "ink" ? "border-foreground/80 bg-card text-foreground" : "border-primary-foreground/50 bg-primary text-primary-foreground", className)}>
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-extrabold">{kicker ?? `Step ${step}`}</p>
+        <p className="text-[12px] font-extrabold md:text-[13px]">{kicker ?? `Step ${step}`}</p>
         <div className="flex gap-1" aria-hidden>
           {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={cn("h-1 w-4 rounded-full transition-colors duration-300", i + 1 === step ? "bg-brand" : tone === "ink" ? "bg-foreground/15" : "bg-primary-foreground/20")} />
+            <span key={i} className={cn("h-1 w-2.5 rounded-full md:w-4 transition-colors duration-300", i + 1 === step ? "bg-brand" : tone === "ink" ? "bg-foreground/15" : "bg-primary-foreground/20")} />
           ))}
         </div>
       </div>
       <div key={step} className="km-tick">
-        <p className="mt-1.5 text-[19px] font-extrabold leading-6 tracking-[-0.015em]">{title}</p>
-        <p className={cn("mt-1 text-[14.5px] leading-[22px]", tone === "ink" ? "text-muted-foreground" : "opacity-70")}>{body}</p>
+        <p className="mt-1.5 text-[16px] font-extrabold leading-5 tracking-[-0.015em] md:text-[19px] md:leading-6">{title}</p>
+        <p className={cn("mt-1 text-[13px] leading-[19px] md:text-[14.5px] md:leading-[22px]", tone === "ink" ? "text-muted-foreground" : "opacity-70")}>{body}</p>
       </div>
+    </div>
+  );
+}
+
+/** Draws a phone screen at one fixed design size and scales it to fit its frame,
+    so the mock looks the same on a small iPhone as on a desktop. */
+export function Scaled({ w = 250, children }: { w?: number; children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [box, setBox] = React.useState({ k: 1, h: w * 2 });
+  React.useLayoutEffect(() => {
+    const el = ref.current!;
+    const fit = () => { const k = el.clientWidth / w || 1; setBox({ k, h: el.clientHeight / k }); };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, [w]);
+  return (
+    <div ref={ref} className="absolute inset-0 overflow-hidden">
+      <div className="relative" style={{ width: w, height: box.h, transform: `scale(${box.k})`, transformOrigin: "0 0" }}>{children}</div>
     </div>
   );
 }
