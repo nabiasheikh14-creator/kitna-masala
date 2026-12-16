@@ -475,7 +475,6 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
         <div className="relative overflow-hidden rounded-lg bg-black">
           <video ref={video} playsInline muted autoPlay className="block h-full w-full object-cover" />
           <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-          <p className="pointer-events-none absolute inset-x-2 bottom-2 rounded bg-black/60 px-1.5 py-1 text-[10px] leading-tight text-white/80">{debug}</p>
           {err || needTap ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm">
               {err ? <p>{err}</p> : null}
