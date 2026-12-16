@@ -116,7 +116,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
               </div>
             </div>
             {/* the verdict, outside the phone: the cook decides, the app doesn't */}
-            <div className={cn("absolute z-30 hidden -rotate-6 whitespace-nowrap rounded-md px-3 py-2 text-[12px] font-extrabold shadow-xl transition-all duration-500 md:-left-32 md:top-[20%] md:block",
+            <div className={cn("absolute z-30 hidden whitespace-nowrap rounded-md px-3 py-2 text-[12px] font-extrabold shadow-xl transition-all duration-500 md:-left-32 md:top-[20%] md:block",
               match ? "scale-100 bg-brand text-brand-foreground opacity-100" : "scale-90 bg-[#F3E8CC] text-foreground opacity-95")}>
               {match ? "They match. Next step →" : `Not yet · about ${mins} min`}
             </div>
@@ -126,7 +126,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
             <CalloutBox boxRef={box} step={n + 1} kicker={`${n + 1} of ${NOTES.length}`} total={NOTES.length} title={note.t} body={note.d} tone="cream" />
             <div className="flex items-center justify-between gap-3">
               <Button variant="brand" onClick={onTry}>Try it on a step <ArrowRight /></Button>
-              <span className={cn("rotate-3 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-extrabold transition-colors duration-500 md:hidden",
+              <span className={cn("whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-extrabold transition-colors duration-500 md:hidden",
                 match ? "bg-brand text-brand-foreground" : "bg-[#F3E8CC] text-foreground")}>{match ? "They match ✓" : `Not yet · ${mins} min`}</span>
             </div>
           </div>

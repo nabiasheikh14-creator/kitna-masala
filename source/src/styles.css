@@ -60,7 +60,7 @@ html.km-scan #km-ar { display: block; }
   opacity: .22; mix-blend-mode: soft-light;
 }
 .km-tiles { -webkit-mask-image: linear-gradient(115deg, rgba(0,0,0,.55) 10%, #000 55%); mask-image: linear-gradient(115deg, rgba(0,0,0,.55) 10%, #000 55%); }
-.km-tilt { transform: rotate(-2.5deg); }
+.km-tilt { transform: none; }
 .km-hero::after { /* the warm pool of light itself */
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
   background: radial-gradient(60% 50% at 75% 40%, rgba(249,96,21,.16), transparent 70%);
@@ -73,7 +73,7 @@ html.km-scan #km-ar { display: block; }
 .km-lace-in::before { content: ""; position: absolute; inset: 7px; border: 1.5px dotted rgba(46,21,18,.28); border-radius: 2px; pointer-events: none; }
 
 /* postage stamp with perforated edges */
-.km-stamp { width: 98px; padding: 6px; transform: rotate(8deg);
+.km-stamp { width: 98px; padding: 6px;
   background: radial-gradient(circle at center, transparent 3px, #F3E8CC 3.4px) -4px -4px / 8px 8px;
   filter: drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
 .km-stamp-in { background: #18542A; color: #F3E8CC; padding: 8px 9px 9px; outline: 1.5px solid rgba(243,232,204,.7); outline-offset: -5px; }
@@ -86,7 +86,7 @@ html.km-scan #km-ar { display: block; }
   .km-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; margin-bottom: -.06em; }
   .km-line > span { display: inline-block; transform: translateY(105%); animation: km-up 1s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) forwards; }
   .km-rise { opacity: 0; transform: translateY(12px); animation: km-fade .9s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) forwards; }
-  .km-card-in { opacity: 0; transform: translateY(40px) rotate(-2deg); animation: km-card 1.3s cubic-bezier(.2,.8,.2,1) .35s forwards; }
+  .km-card-in { opacity: 0; transform: translateY(40px); animation: km-card 1.3s cubic-bezier(.2,.8,.2,1) .35s forwards; }
   .km-float { animation: km-float 7s ease-in-out 1.6s infinite; }
   .km-stamp-in-anim { opacity: 0; animation: km-stamp .55s cubic-bezier(.3,1.5,.5,1) 1.25s forwards; }
   .km-seal-in { opacity: 0; animation: km-fade .8s ease 1.5s forwards; }
@@ -97,8 +97,8 @@ html.km-scan #km-ar { display: block; }
 @keyframes km-up { to { transform: none; } }
 @keyframes km-fade { to { opacity: 1; transform: none; } }
 @keyframes km-card { to { opacity: 1; transform: none; } }
-@keyframes km-float { 50% { transform: translateY(-8px) rotate(.4deg); } }
-@keyframes km-stamp { from { opacity: 0; transform: scale(1.6) rotate(-10deg); } to { opacity: 1; transform: none; } }
+@keyframes km-float { 50% { transform: translateY(-8px); } }
+@keyframes km-stamp { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: none; } }
 @keyframes km-spin { to { transform: rotate(360deg); } }
 @keyframes km-tick { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } }
 @keyframes km-bar { from { transform: scaleX(0); } }
@@ -120,9 +120,9 @@ html.km-scan #km-ar { display: block; }
   .km-phone { animation: km-phone-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   .km-how-title > span { display: inline; animation: km-fade linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; opacity: 0; transform: translateY(20px); }
 }
-@keyframes km-handheld { 0%,100% { transform: rotate(-2deg); } 50% { transform: translate(3px,-4px) rotate(1.5deg); } }
+@keyframes km-handheld { 0%,100% { transform: translate(-2px,2px); } 50% { transform: translate(3px,-4px); } }
 @keyframes km-lockon { from { transform: scale(1.45); opacity: 0; } 60% { opacity: .9; } to { transform: scale(1); } }
-@keyframes km-phone-in { from { transform: translateY(80px) rotate(4deg) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes km-phone-in { from { transform: translateY(80px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
 @supports not (animation-timeline: view()) {
   .km-how-title > span { opacity: 1; transform: none; animation: none; }
   .km-phone { animation: none; }
@@ -130,7 +130,7 @@ html.km-scan #km-ar { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .km-wobble { animation: km-wobble 3.5s ease-in-out infinite; }
 }
-@keyframes km-wobble { 50% { transform: translate(-49%, -51%) rotate(2deg); } }
+@keyframes km-wobble { 50% { transform: translate(-49%, -51%); } }
 
 /* ================= Library register ================= */
 .km-leader { height: 1px; margin-bottom: .45em; background-image: radial-gradient(circle, rgba(46,21,18,.35) .9px, transparent 1.1px); background-size: 6px 2px; background-repeat: repeat-x; }
@@ -151,14 +151,14 @@ html.km-scan #km-ar { display: block; }
 .km-plank::after { content: ""; position: absolute; inset: 100% 2% auto; height: 6px; background: linear-gradient(#5a4030, transparent); opacity: .5; }
 .km-card { box-shadow: 0 10px 16px -10px rgba(46,21,18,.45); }
 @media (prefers-reduced-motion: no-preference) {
-  .km-shelf .km-drop { opacity: 0; transform: translateY(-36px) rotate(-3deg); }
+  .km-shelf .km-drop { opacity: 0; transform: translateY(-36px); }
   .km-shelf.km-in .km-drop { animation: km-drop .7s cubic-bezier(.3,1.35,.5,1) both; animation-delay: calc(var(--j) * 70ms + 100ms); }
   .km-shelf .km-plank { transform: scaleX(.6); opacity: 0; transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .5s; }
   .km-shelf.km-in .km-plank { transform: none; opacity: 1; }
   .km-drop:hover .km-card { transform: translateY(-6px); }
   .km-card { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 }
-@keyframes km-drop { 0% { opacity: 0; transform: translateY(-36px) rotate(-3deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes km-drop { 0% { opacity: 0; transform: translateY(-36px); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 
 /* ================= Callouts ================= */
 @media (prefers-reduced-motion: no-preference) {
