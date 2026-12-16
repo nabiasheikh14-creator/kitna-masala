@@ -64,7 +64,7 @@ function ScreenMeasure({ on }: { on: boolean }) {
               k === i ? "border-foreground bg-foreground text-background" : "border-border text-foreground")}>{n}</span>
           ))}
         </div>
-        <span className="mt-2 block rounded-[5px] bg-foreground py-1.5 text-center text-[10px] font-bold text-background">Got it. Start cooking</span>
+        <span className="mt-2 block rounded-[5px] bg-foreground py-1.5 text-center text-[10px] font-bold text-background">See the recipe</span>
       </div>
     </div>
   );
