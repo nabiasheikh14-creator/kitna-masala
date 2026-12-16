@@ -455,27 +455,29 @@ function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string
     })();
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", esc);
-    return () => { dead = true; stream?.getTracks().forEach((t) => t.stop()); removeEventListener("keydown", esc); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; dead = true; stream?.getTracks().forEach((t) => t.stop()); removeEventListener("keydown", esc); };
   }, []);
 
   const tag = "absolute left-3 top-3 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]";
   return (
-    <div role="dialog" aria-modal aria-label="Compare your pot" className="fixed inset-0 z-50 flex flex-col bg-foreground text-background">
-      <div className="flex items-center justify-between p-4">
+    <div role="dialog" aria-modal aria-label="Compare your pot" className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-foreground text-background">
+      <div className="flex shrink-0 items-center justify-between px-4 py-2">
         <p className="text-[15px] font-bold">Compare your pot</p>
         <Button variant="secondary" size="icon" className="size-11 rounded-full" aria-label="Close" onClick={onClose}><X /></Button>
       </div>
-      <div className="grid flex-1 grid-rows-2 gap-2 px-2 md:grid-cols-2 md:grid-rows-1">
+      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)] gap-2 px-2">
         <div className="relative overflow-hidden rounded-lg bg-black">
-          <video ref={video} playsInline muted autoPlay className="h-full w-full object-cover" />
+          <video ref={video} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" />
           {err ? <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm">{err}</p> : null}
           <span className={tag}>Your pot</span>
         </div>
         <div className="relative overflow-hidden rounded-lg bg-black">
           {source === "ammi"
-            ? <img src={refSrc} alt="Ammi's pot at this step" className="h-full w-full object-cover" />
+            ? <img src={refSrc} alt="Ammi's pot at this step" className="absolute inset-0 h-full w-full object-cover" />
             : <VideoLoop clip={clip} />}
-          <span className={tag}>{source === "ammi" ? "Ammi's pot" : "Same step, in the video"}</span>
+          <span className={tag}>{source === "ammi" ? "Ammi's pot" : "The video"}</span>
           {hasAmmi ? (
             <div className="absolute right-3 top-3 flex rounded-full bg-foreground/80 p-0.5 text-[11px] font-bold">
               {(["ammi", "video"] as const).map((k) => (
@@ -484,15 +486,15 @@ function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string
             </div>
           ) : null}
           {source === "video" ? (
-            <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute bottom-2 left-2 inline-flex min-h-11 items-center gap-1 rounded-full bg-foreground/80 px-3 text-[11px] font-semibold">
+            <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute inset-x-2 bottom-2 inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-foreground/80 px-3 text-center text-[11px] font-semibold leading-tight">
               {RECIPE.videoCredit} <ExternalLink className="size-3" />
             </a>
           ) : null}
         </div>
       </div>
-      <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+      <div className="shrink-0 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
         <Label className="text-background/60">Look for</Label>
-        <p className="mt-1 text-[17px] font-semibold leading-6">{look}</p>
+        <p className="mt-0.5 text-[15px] font-semibold leading-5">{look}</p>
       </div>
     </div>
   );
