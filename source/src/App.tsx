@@ -622,6 +622,7 @@ export default function App() {
   const [s, set] = useSettings();
   // Leaving the scanner by any route always gives the camera back
   React.useEffect(() => { if (route.name !== "scan") stopAr(); }, [route.name]);
+  React.useEffect(() => { document.documentElement.classList.toggle("km-recipe", route.name === "recipe"); }, [route.name]);
   if (route.name === "scan") return <Scan s={s} set={set} />;
   if (route.name === "recipe") return <Recipe page={route.page} s={s} set={set} />;
   return <Home s={s} set={set} />;

@@ -16,6 +16,8 @@
 /* Scanning: show the camera layer, make everything above it see-through */
 #km-ar { position: fixed; inset: 0; z-index: 0; display: none; overflow: hidden; }
 html.km-scan { background: #000; }
+/* The cooking screens sit on kagaz (paper), a lighter cream than the landing page */
+html.km-recipe { --background: #FBF6E9; --background-rgb: 251 246 233; }
 html.km-scan #km-ar { display: block; }
 #root { position: relative; z-index: 1; }
 #km-ar a-scene, #km-ar video { position: absolute !important; }

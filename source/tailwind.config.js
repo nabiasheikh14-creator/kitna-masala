@@ -8,7 +8,7 @@ module.exports = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      colors: Object.fromEntries(names.map((n) => [n, rgb[n] ? `rgb(${rgb[n]} / <alpha-value>)` : v(n)])),
+      colors: Object.fromEntries(names.map((n) => [n, rgb[n] ? (n === "background" || n === "card" ? `rgb(var(--${n}-rgb, ${rgb[n]}) / <alpha-value>)` : `rgb(${rgb[n]} / <alpha-value>)`) : v(n)])),
       borderRadius: { sm: v("radius-sm"), md: v("radius-md"), lg: v("radius-lg"), xl: v("radius-xl") },
       fontFamily: { display: v("font-display"), sans: v("font-sans"), urdu: v("font-urdu") },
     },
