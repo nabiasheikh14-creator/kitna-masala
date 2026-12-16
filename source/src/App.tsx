@@ -369,18 +369,19 @@ function loadYouTube(): Promise<any> {
   return ytReady;
 }
 
-/** One stage of the video, muted and looping, cropped to fill its panel. */
-function VideoLoop({ clip }: { clip: [number, number] }) {
+/** One frame of the video, held still: the moment this step is done. */
+function VideoStill({ at }: { at: number }) {
   const box = React.useRef<HTMLDivElement>(null);
   const slot = React.useRef<HTMLDivElement>(null);
   const [failed, setFailed] = React.useState(false);
+  const [held, setHeld] = React.useState(false);
   const [size, setSize] = React.useState({ w: 0, h: 0 });
 
-  // Fill the panel like object-fit: cover, for a 9:16 short
   React.useEffect(() => {
     const el = box.current!;
     const fit = () => {
-      const k = Math.max(el.clientWidth / 9, el.clientHeight / 16);
+      // Cover the panel, then a little more so YouTube's title bar sits outside it
+      const k = Math.max(el.clientWidth / 9, el.clientHeight / 16) * 1.18;
       setSize({ w: Math.ceil(9 * k), h: Math.ceil(16 * k) });
     };
     fit();
@@ -390,44 +391,45 @@ function VideoLoop({ clip }: { clip: [number, number] }) {
   }, []);
 
   React.useEffect(() => {
-    let player: any, poll: any, gone = false;
-    const [a, b] = clip;
+    let player: any, gone = false;
+    setHeld(false);
     loadYouTube().then((YT) => {
       if (gone || !slot.current) return;
       player = new YT.Player(slot.current, {
         host: "https://www.youtube-nocookie.com",
         videoId: RECIPE.videoId,
         width: "100%", height: "100%",
-        playerVars: { start: Math.floor(a), autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, disablekb: 1, iv_load_policy: 3, fs: 0 },
+        playerVars: { start: Math.floor(at), autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, disablekb: 1, iv_load_policy: 3, fs: 0 },
         events: {
-          onReady: (e: any) => { e.target.mute(); e.target.seekTo(a, true); e.target.playVideo(); },
-          onStateChange: (e: any) => { if (e.data === YT.PlayerState.ENDED) { e.target.seekTo(a, true); e.target.playVideo(); } },
+          onReady: (e: any) => { e.target.mute(); e.target.seekTo(at, true); e.target.playVideo(); },
+          // A frame only shows once the video has played, so play, then hold it
+          onStateChange: (e: any) => {
+            if (e.data === YT.PlayerState.PLAYING) { e.target.pauseVideo(); e.target.seekTo(at, true); setTimeout(() => !gone && setHeld(true), 350); }
+          },
           onError: () => setFailed(true),
         },
       });
-      // Loop just this stage
-      poll = setInterval(() => {
-        const t = player?.getCurrentTime?.();
-        if (typeof t === "number" && t > 0 && (t >= b || t < a - 0.5)) player.seekTo(a, true);
-      }, 200);
     }).catch(() => setFailed(true));
-    return () => { gone = true; clearInterval(poll); try { player?.destroy?.(); } catch { /* gone */ } };
-  }, [clip[0], clip[1]]);
+    return () => { gone = true; try { player?.destroy?.(); } catch { /* gone */ } };
+  }, [at]);
 
   return (
     <div ref={box} className="absolute inset-0 overflow-hidden bg-black">
       {failed ? (
-        <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm opacity-80">The video didn't load. Check your connection, or open it on YouTube.</p>
+        <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm opacity-80">The picture didn't load. Check your connection.</p>
       ) : (
-        <div className="km-yt pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: size.w, height: size.h }}>
-          <div ref={slot} />
-        </div>
+        <>
+          <div className={cn("km-yt pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 transition-opacity duration-300", held ? "opacity-100" : "opacity-0")} style={{ width: size.w, height: size.h }}>
+            <div ref={slot} />
+          </div>
+          {held ? null : <div className="absolute inset-x-6 top-1/2 h-1 overflow-hidden rounded-full bg-background/15" aria-hidden><div className="km-indeterminate h-full w-1/3 rounded-full bg-brand" /></div>}
+        </>
       )}
     </div>
   );
 }
 
-function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string; clip: [number, number]; onClose: () => void }) {
+function Compare({ look, refSrc, still, onClose }: { look: string; refSrc: string; still: number; onClose: () => void }) {
   const video = React.useRef<HTMLVideoElement>(null);
   const [err, setErr] = React.useState("");
   // Ammi's own photo of this stage, once she adds it. Until then, the video.
@@ -439,25 +441,40 @@ function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string
     img.src = refSrc;
   }, [refSrc]);
 
-  React.useEffect(() => {
-    let stream: MediaStream | null = null, dead = false;
-    stopAr(); // the scanner never holds the camera while we do
-    (async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-        if (dead) { stream.getTracks().forEach((t) => t.stop()); return; }
-        const v = video.current!;
-        v.srcObject = stream;
-        await v.play().catch(() => {});
-      } catch (e: any) {
-        setErr(e?.name === "NotAllowedError" ? "Camera access is blocked for this site. Allow it in your browser settings." : "Couldn't open the camera on this device.");
+  const [needTap, setNeedTap] = React.useState(false);
+  const streamRef = React.useRef<MediaStream | null>(null);
+  const openCamera = React.useCallback(async (tries = 4) => {
+    setErr(""); setNeedTap(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      if (!video.current) { stream.getTracks().forEach((t) => t.stop()); return; }
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = stream;
+      const v = video.current;
+      v.srcObject = stream;
+      v.muted = true;
+      try { await v.play(); } catch { setNeedTap(true); }
+    } catch (e: any) {
+      const name = e?.name || "Error";
+      // The scanner may still be letting go of the camera: wait and try again
+      if (tries > 1 && (name === "NotReadableError" || name === "AbortError" || name === "OverconstrainedError")) {
+        await new Promise((r) => setTimeout(r, 600));
+        return openCamera(tries - 1);
       }
-    })();
+      if (name === "NotAllowedError") setErr("Camera access is blocked for this site. In Safari, tap aA in the address bar, then Website Settings, then allow Camera.");
+      else { setErr(`Couldn't open the camera (${name}).`); setNeedTap(true); }
+    }
+  }, []);
+
+  React.useEffect(() => {
+    let dead = false;
+    stopAr(); // the scanner never holds the camera while we do
+    const t = setTimeout(() => !dead && openCamera(), 250);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", esc);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; dead = true; stream?.getTracks().forEach((t) => t.stop()); removeEventListener("keydown", esc); };
+    return () => { document.body.style.overflow = prev; dead = true; clearTimeout(t); streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null; removeEventListener("keydown", esc); };
   }, []);
 
   const tag = "absolute left-3 top-3 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]";
@@ -470,18 +487,23 @@ function Compare({ look, refSrc, clip, onClose }: { look: string; refSrc: string
       <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)] gap-2 px-2">
         <div className="relative overflow-hidden rounded-lg bg-black">
           <video ref={video} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" />
-          {err ? <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm">{err}</p> : null}
+          {err || needTap ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm">
+              {err ? <p>{err}</p> : null}
+              {needTap ? <Button variant="secondary" className="h-11" onClick={() => openCamera()}><Camera /> Start camera</Button> : null}
+            </div>
+          ) : null}
           <span className={tag}>Your pot</span>
         </div>
         <div className="relative overflow-hidden rounded-lg bg-black">
           {source === "ammi"
             ? <img src={refSrc} alt="Ammi's pot at this step" className="absolute inset-0 h-full w-full object-cover" />
-            : <VideoLoop clip={clip} />}
-          <span className={tag}>{source === "ammi" ? "Ammi's pot" : "The video"}</span>
+            : <VideoStill at={still} />}
+          <span className={tag}>{source === "ammi" ? "Ammi's pot" : "How it should look"}</span>
           {hasAmmi ? (
             <div className="absolute right-3 top-3 flex rounded-full bg-foreground/80 p-0.5 text-[11px] font-bold">
               {(["ammi", "video"] as const).map((k) => (
-                <button key={k} onClick={() => setSource(k)} className={cn("rounded-full px-2.5 py-1", source === k && "bg-background text-foreground")}>{k === "ammi" ? "Ammi" : "Video"}</button>
+                <button key={k} onClick={() => setSource(k)} className={cn("rounded-full px-2.5 py-1", source === k && "bg-background text-foreground")}>{k === "ammi" ? "Ammi" : "Other cook"}</button>
               ))}
             </div>
           ) : null}
@@ -607,7 +629,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
         </SheetContent>
       </Sheet>
 
-      {compare && step ? <Compare look={step.look} refSrc={step.ref} clip={step.clip} onClose={() => setCompare(false)} /> : null}
+      {compare && step ? <Compare look={step.look} refSrc={step.ref} still={step.still} onClose={() => setCompare(false)} /> : null}
     </div>
   );
 }
