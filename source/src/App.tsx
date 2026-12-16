@@ -172,7 +172,7 @@ function Footer() {
         <Logo className="h-20 shrink-0 md:h-28" />
         <p className="max-w-md text-[14px] leading-6 text-muted-foreground">
           A student concept by Nabia Shaikh Nadeem. Not affiliated with Shan Foods, National Foods or Mehran. Brand names are used only to say which box the app reads.
-          <span className="mt-2 block text-[12px] leading-5">Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Box photo of Shan Special Bombay Biryani by the author.</span>
+          <span className="mt-2 block text-[12px] leading-5">Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Box photo of Shan Special Bombay Biryani by the author. Cooking stills in Compare your pot © <a className="underline underline-offset-2" href="https://www.youtube.com/shorts/Im_DavKuvps" target="_blank" rel="noopener">Sweety's Home Cooking</a>, used with her permission.</span>
         </p>
       </div>
     </footer>
@@ -352,99 +352,12 @@ function TimerBar({ page, steps: all }: { page: number; steps: { title: string }
   );
 }
 
-/* The YouTube player, loaded once, only when Compare opens. */
-let ytReady: Promise<any> | null = null;
-function loadYouTube(): Promise<any> {
-  const w = window as any;
-  if (w.YT?.Player) return Promise.resolve(w.YT);
-  if (!ytReady) {
-    ytReady = new Promise((res, rej) => {
-      w.onYouTubeIframeAPIReady = () => res(w.YT);
-      const el = document.createElement("script");
-      el.src = "https://www.youtube.com/iframe_api";
-      el.onerror = () => { ytReady = null; rej(new Error("YouTube didn't load")); };
-      document.head.appendChild(el);
-    });
-  }
-  return ytReady;
-}
-
-/** One frame of the video, held still: the moment this step is done. */
-function VideoStill({ at }: { at: number }) {
-  const box = React.useRef<HTMLDivElement>(null);
-  const slot = React.useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = React.useState(false);
-  const [held, setHeld] = React.useState(false);
-  const [size, setSize] = React.useState({ w: 0, h: 0 });
-
-  React.useEffect(() => {
-    const el = box.current!;
-    const fit = () => {
-      // Cover the panel and push the bottom fifth (YouTube's title, channel and progress bar) below it
-      const k = Math.max(el.clientWidth / 9, el.clientHeight / 0.8 / 16);
-      setSize({ w: Math.ceil(9 * k), h: Math.ceil(16 * k) });
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  React.useEffect(() => {
-    let player: any, gone = false, poll: any, safety: any;
-    const from = Math.max(0, at - 2.5);
-    setHeld(false);
-    loadYouTube().then((YT) => {
-      if (gone || !slot.current) return;
-      player = new YT.Player(slot.current, {
-        host: "https://www.youtube-nocookie.com",
-        videoId: RECIPE.videoId,
-        width: "100%", height: "100%",
-        playerVars: { start: Math.floor(from), autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, disablekb: 1, iv_load_policy: 3, fs: 0 },
-        events: {
-          onReady: (e: any) => {
-            e.target.mute(); e.target.seekTo(from, true); e.target.playVideo();
-            // If playback stalls, jump straight to the frame and show it anyway
-            safety = setTimeout(() => { if (gone) return; clearInterval(poll); try { e.target.seekTo(at, true); e.target.pauseVideo(); } catch { /* */ } setHeld(true); }, 5000);
-          },
-          // A frame only shows once the video has played, so play, then hold it
-          onStateChange: (e: any) => {
-            // Play hidden for a moment so YouTube's own title fades, then stop on the frame
-            if (e.data === YT.PlayerState.PLAYING && !poll) {
-              poll = setInterval(() => {
-                if ((e.target.getCurrentTime?.() ?? 0) >= at - 0.05) { clearInterval(poll); clearTimeout(safety); e.target.pauseVideo(); setTimeout(() => !gone && setHeld(true), 400); }
-              }, 50);
-            }
-          },
-          onError: () => setFailed(true),
-        },
-      });
-    }).catch(() => setFailed(true));
-    return () => { gone = true; clearInterval(poll); clearTimeout(safety); try { player?.destroy?.(); } catch { /* gone */ } };
-  }, [at]);
-
-  return (
-    <div ref={box} className="absolute inset-0 overflow-hidden bg-black">
-      {failed ? (
-        <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm opacity-80">The picture didn't load. Check your connection.</p>
-      ) : (
-        <>
-          <div className={cn("km-yt pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 transition-opacity duration-300", held ? "opacity-100" : "opacity-0")} style={{ width: size.w, height: size.h }}>
-            <div ref={slot} />
-          </div>
-          {held ? null : <div className="absolute inset-x-6 top-1/2 h-1 overflow-hidden rounded-full bg-background/15" aria-hidden><div className="km-indeterminate h-full w-1/3 rounded-full bg-brand" /></div>}
-        </>
-      )}
-    </div>
-  );
-}
-
-function Compare({ look, refSrc, still, onClose }: { look: string; refSrc: string; still: number; onClose: () => void }) {
+function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: string; photo: string; onClose: () => void }) {
   const video = React.useRef<HTMLVideoElement>(null);
   const [err, setErr] = React.useState("");
-  // Ammi's own photo of this stage, once she adds it. Until then, the video.
+  // Ammi's own photo of this stage, once she adds it. Until then, the other cook's.
   const [hasAmmi, setHasAmmi] = React.useState(false);
-  const [source, setSource] = React.useState<"video" | "ammi">("video");
+  const [source, setSource] = React.useState<"photo" | "ammi">("photo");
   React.useEffect(() => {
     const img = new Image();
     img.onload = () => { setHasAmmi(true); setSource("ammi"); };
@@ -508,18 +421,18 @@ function Compare({ look, refSrc, still, onClose }: { look: string; refSrc: strin
         <div className="relative overflow-hidden rounded-lg bg-black">
           {source === "ammi"
             ? <img src={refSrc} alt="Ammi's pot at this step" className="absolute inset-0 h-full w-full object-cover" />
-            : <VideoStill at={still} />}
+            : <img src={photo} alt="The same step, done" className="absolute inset-0 h-full w-full object-cover" />}
           <span className={tag}>{source === "ammi" ? "Ammi's pot" : "How it should look"}</span>
           {hasAmmi ? (
             <div className="absolute right-3 top-3 flex rounded-full bg-foreground/80 p-0.5 text-[11px] font-bold">
-              {(["ammi", "video"] as const).map((k) => (
+              {(["ammi", "photo"] as const).map((k) => (
                 <button key={k} onClick={() => setSource(k)} className={cn("rounded-full px-2.5 py-1", source === k && "bg-background text-foreground")}>{k === "ammi" ? "Ammi" : "Other cook"}</button>
               ))}
             </div>
           ) : null}
-          {source === "video" ? (
+          {source === "photo" ? (
             <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute inset-x-2 bottom-2 inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-foreground/80 px-3 text-center text-[11px] font-semibold leading-tight">
-              {RECIPE.videoCredit} <ExternalLink className="size-3" />
+              Photo: Sweety's Home Cooking <ExternalLink className="size-3" />
             </a>
           ) : null}
         </div>
@@ -639,7 +552,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
         </SheetContent>
       </Sheet>
 
-      {compare && step ? <Compare look={step.look} refSrc={step.ref} still={step.still} onClose={() => setCompare(false)} /> : null}
+      {compare && step ? <Compare look={step.look} refSrc={step.ref} photo={step.photo} onClose={() => setCompare(false)} /> : null}
     </div>
   );
 }

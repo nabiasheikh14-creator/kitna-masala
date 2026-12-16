@@ -44,8 +44,8 @@ export interface Step {
   ref: string;
   /** The seconds of the video that show this stage, looped in Compare. */
   clip: [number, number];
-  /** The moment in the video that shows this step done. */
-  still: number;
+  /** A still of this step done, from Sweety's Home Cooking (used with her permission). */
+  photo: string;
   timer?: number;
   timerLabel?: string;
 }
@@ -60,7 +60,7 @@ export function steps(f: number): Step[] {
       tip: "",
       ref: "refs/step1.jpg",
       clip: [2, 5],
-      still: 4.8,
+      photo: "refs/sweety/step1.jpg",
     },
     {
       title: "Meat and masala",
@@ -70,7 +70,7 @@ export function steps(f: number): Step[] {
       tip: "",
       ref: "refs/step2.jpg",
       clip: [5, 13.5],
-      still: 13,
+      photo: "refs/sweety/step2.jpg",
       timer: 600,
       timerLabel: "Stir-fry · 10 min",
     },
@@ -82,7 +82,7 @@ export function steps(f: number): Step[] {
       tip: "",
       ref: "refs/step3.jpg",
       clip: [14, 17],
-      still: 16.8,
+      photo: "refs/sweety/step3.jpg",
     },
     {
       title: "Layer and dum",
@@ -92,7 +92,7 @@ export function steps(f: number): Step[] {
       tip: "",
       ref: "refs/step4.jpg",
       clip: [20, 26.5],
-      still: 26,
+      photo: "refs/sweety/step4.jpg",
       timer: 600,
       timerLabel: "Dum · 10 min",
     },
