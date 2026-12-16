@@ -416,7 +416,7 @@ function Done({ s }: { s: Settings }) {
       <main className="km-page flex flex-1 flex-col px-5 pb-6 pt-10">
         <Logo className="h-12 self-start" />
         <h1 className="mt-8 text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em]">Khana tayyar hai.</h1>
-        <p className="mt-3 text-[17px] leading-7 text-foreground/80">Plate it while it's hot. Then take a picture and send it to Ammi, she'll want to see it. Next time you open this, it'll remember you cook for {s.serves}{s.spice === "mild" ? ", mild" : ""}.</p>
+        <p className="mt-3 text-[17px] leading-7 text-foreground/80">Plate it while it's hot. Then take a picture and send it to Ammi, she'll want to see it. Next time you open this, it'll remember you cook for{"\u00a0"}{s.serves}{s.spice === "mild" ? ", mild" : ""}.</p>
 
         <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take a photo of your plate"
           onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
