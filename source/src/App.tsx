@@ -366,17 +366,36 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
 
   const [needTap, setNeedTap] = React.useState(false);
   const streamRef = React.useRef<MediaStream | null>(null);
+  const [diag, setDiag] = React.useState("");
+  const watch = React.useRef<any>(null);
   const openCamera = React.useCallback(async (tries = 4) => {
-    setErr(""); setNeedTap(false);
+    setErr(""); setNeedTap(false); setDiag("");
+    clearTimeout(watch.current);
+    // Let go of every other camera feed on the page first (the scanner's included):
+    // iOS gives the camera to one feed at a time and blacks out the others.
+    document.querySelectorAll("video").forEach((el) => {
+      if (el === video.current) return;
+      const so = (el as HTMLVideoElement).srcObject as MediaStream | null;
+      so?.getTracks?.().forEach((t) => t.stop());
+    });
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-      if (!video.current) { stream.getTracks().forEach((t) => t.stop()); return; }
-      streamRef.current?.getTracks().forEach((t) => t.stop());
-      streamRef.current = stream;
       const v = video.current;
+      if (!v) { stream.getTracks().forEach((t) => t.stop()); return; }
+      streamRef.current = stream;
+      v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.muted = true;
       v.srcObject = stream;
-      v.muted = true;
-      try { await v.play(); } catch { setNeedTap(true); }
+      v.play().catch(() => setNeedTap(true));
+      // If no picture arrives, say so and offer a tap (a tap lets Safari start it)
+      watch.current = setTimeout(() => {
+        const tr = stream.getVideoTracks()[0];
+        if (v.videoWidth === 0 || v.paused || v.readyState < 2 || tr?.readyState !== "live" || tr?.muted) {
+          setNeedTap(true);
+          setDiag(`No picture yet (${tr ? `${tr.readyState}${tr.muted ? ", muted" : ""}` : "no track"}, ${v.paused ? "paused" : "playing"}, ${v.videoWidth}×${v.videoHeight}).`);
+        }
+      }, 2500);
     } catch (e: any) {
       const name = e?.name || "Error";
       // The scanner may still be letting go of the camera: wait and try again
@@ -397,7 +416,7 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
     addEventListener("keydown", esc);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; dead = true; clearTimeout(t); streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null; removeEventListener("keydown", esc); };
+    return () => { document.body.style.overflow = prev; dead = true; clearTimeout(t); clearTimeout(watch.current); streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null; removeEventListener("keydown", esc); };
   }, []);
 
   const tag = "absolute left-3 top-3 rounded-full bg-foreground/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]";
@@ -413,6 +432,7 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
           {err || needTap ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm">
               {err ? <p>{err}</p> : null}
+              {diag ? <p className="text-[11px] opacity-70">{diag}</p> : null}
               {needTap ? <Button variant="secondary" className="h-11" onClick={() => openCamera()}><Camera /> Start camera</Button> : null}
             </div>
           ) : null}
