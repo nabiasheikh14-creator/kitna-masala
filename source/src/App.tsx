@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  ArrowRight, Bell, Camera, ChevronLeft, ChevronRight, ExternalLink, Minus, Pause, Play, Plus, RotateCcw, SlidersHorizontal, Timer as TimerIcon, X, Columns2, ScanLine,
+  ArrowRight, Bell, Camera, Share2, House, ChevronLeft, ChevronRight, ExternalLink, Minus, Pause, Play, Plus, RotateCcw, SlidersHorizontal, Timer as TimerIcon, X, Columns2, ScanLine,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
@@ -28,11 +28,12 @@ import { drawOverlay, setArEvents, startAr, stopAr } from "./ar";
 /* ------------------------------------------------------------------ */
 /* Routing and settings                                                */
 /* ------------------------------------------------------------------ */
-type Route = { name: "home" } | { name: "scan" } | { name: "recipe"; page: number };
+type Route = { name: "home" } | { name: "scan" } | { name: "done" } | { name: "recipe"; page: number };
 
 function parse(): Route {
   const h = location.hash.replace(/^#\/?/, "");
   if (h === "scan") return { name: "scan" };
+  if (h === "done") return { name: "done" };
   const m = h.match(/^recipe(?:\/(\d))?$/);
   if (m) return { name: "recipe", page: Math.min(4, Number(m[1] || 0)) };
   return { name: "home" };
@@ -358,6 +359,89 @@ function TimerBar({ page, steps: all }: { page: number; steps: { title: string }
   );
 }
 
+/* ---------- After the last step: a photo of the plate, stamped, to send to Ammi ---------- */
+const loadImg = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+async function stampPhoto(file: File, s: Settings): Promise<Blob> {
+  const photo = await loadImg(URL.createObjectURL(file));
+  const logo = await loadImg("img/logo.svg").catch(() => null);
+  const W = 1080, H = 1350, band = 210;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d")!;
+  x.fillStyle = "#FBF6E9"; x.fillRect(0, 0, W, H);
+  // the photo, cropped to fill everything above the band
+  const ph = H - band, k = Math.max(W / photo.width, ph / photo.height);
+  const w = photo.width * k, h = photo.height * k;
+  x.save(); x.beginPath(); x.rect(0, 0, W, ph); x.clip();
+  x.drawImage(photo, (W - w) / 2, (ph - h) / 2, w, h); x.restore();
+  // the band: logo on the left, the line on the right
+  x.fillStyle = "#F3E8CC"; x.fillRect(0, ph, W, band);
+  if (logo) { const lh = 130, lw = (logo.width / logo.height) * lh || 240; x.drawImage(logo, 56, ph + (band - lh) / 2, lw, lh); }
+  x.fillStyle = "#2E1512"; x.textAlign = "right"; x.textBaseline = "alphabetic";
+  x.font = "700 52px Adventor, sans-serif"; x.fillText("Bas itna.", W - 56, ph + 96);
+  x.font = "400 32px Adventor, sans-serif"; x.fillStyle = "#6B5244";
+  x.fillText(`${RECIPE.name} for ${s.serves}`, W - 56, ph + 148);
+  return new Promise((ok) => c.toBlob((b) => ok(b!), "image/jpeg", 0.9));
+}
+
+function Done({ s }: { s: Settings }) {
+  const input = React.useRef<HTMLInputElement>(null);
+  const [img, setImg] = React.useState<{ blob: Blob; url: string } | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState("");
+
+  const pick = async (f?: File) => {
+    if (!f) return;
+    setBusy(true); setMsg("");
+    try { const blob = await stampPhoto(f, s); setImg((old) => { if (old) URL.revokeObjectURL(old.url); return { blob, url: URL.createObjectURL(blob) }; }); }
+    catch { setMsg("That photo didn't open. Try another one."); }
+    setBusy(false);
+  };
+  const share = async () => {
+    if (!img) return;
+    const file = new File([img.blob], "kitna-masala-biryani.jpg", { type: "image/jpeg" });
+    const text = `Made the ${RECIPE.name} for ${s.serves}. Kitna masala? Bas itna.`;
+    try {
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+    } catch (e: any) { if (e?.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = img.url; a.download = file.name; a.click();
+    setMsg("Saved to your downloads. Send it from there.");
+  };
+
+  return (
+    <div className="mx-auto flex min-h-[100svh] max-w-xl flex-col">
+      <main className="km-page flex flex-1 flex-col px-5 pb-6 pt-10">
+        <Logo className="h-12 self-start" />
+        <h1 className="mt-8 text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em]">Khana tayyar hai.</h1>
+        <p className="mt-3 text-[17px] leading-7 text-foreground/80">Plate it while it's hot. Then take a picture and send it to Ammi, she'll want to see it. Next time you open this, it'll remember you cook for {s.serves}{s.spice === "mild" ? ", mild" : ""}.</p>
+
+        <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take a photo of your plate"
+          onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+
+        {img ? (
+          <figure className="mt-6">
+            <img src={img.url} alt="Your plate, with the Kitna Masala logo" className="w-full rounded-lg border border-border" />
+            <button onClick={() => input.current?.click()} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold underline-offset-4 hover:underline"><RotateCcw className="size-4" /> Take another</button>
+          </figure>
+        ) : (
+          <button onClick={() => input.current?.click()} disabled={busy}
+            className="mt-6 flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-card text-center hover:bg-accent">
+            <Camera className="size-8" />
+            <span className="text-[17px] font-bold">{busy ? "Adding the logo…" : "Take a picture of your plate"}</span>
+            <span className="max-w-[17rem] text-balance text-[14px] leading-5 text-muted-foreground">We'll put the Kitna Masala logo on it, ready to send to Ammi or your friends.</span>
+          </button>
+        )}
+        <p aria-live="polite" className="mt-2 min-h-5 text-[13px] text-muted-foreground">{msg}</p>
+      </main>
+      <footer className="sticky bottom-0 grid grid-cols-2 gap-3 border-t border-border bg-background/95 px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md">
+        <Button variant="outline" size="lg" className="h-12" onClick={() => go("")}><House /> Home</Button>
+        {img ? <Button size="lg" className="h-12" onClick={share}><Share2 /> Share</Button>
+             : <Button size="lg" className="h-12" onClick={() => input.current?.click()}><Camera /> Take a picture</Button>}
+      </footer>
+    </div>
+  );
+}
+
 /* The camera for Compare is asked for inside the tap itself: iOS Safari treats a camera
    started from a tap as wanted, and one started later as background video it may black out. */
 let pendingCam: Promise<MediaStream> | null = null;
@@ -603,15 +687,6 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
               <Alert variant="tip" className="mt-3"><AlertTitle>Ammi says</AlertTitle><AlertDescription>{step.tip}</AlertDescription></Alert>
             ) : null}
             <Button variant="outline" size="lg" className="mt-4 h-12 w-full" onClick={() => { askCamera(); setCompare(true); }}><Columns2 /> Compare your pot</Button>
-            {page === total ? (
-              <div className="mt-10 rounded-lg bg-foreground px-5 py-6 text-background">
-                <p className="text-[26px] font-extrabold leading-8 tracking-[-0.02em]">Khana tayyar hai.</p>
-                <p className="mt-2 text-[15px] leading-6 opacity-80">Plate it while it's hot. Next time you open this, it'll remember you cook for {s.serves}{s.spice === "mild" ? ", mild" : ""}.</p>
-                <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
-                  {RECIPE.videoLabel} <ExternalLink className="size-3.5" />
-                </a>
-              </div>
-            ) : null}
           </>
         ) : null}
       </main>
@@ -620,7 +695,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
         <Button variant="outline" size="lg" className="h-12" disabled={page === 0} onClick={() => go(page - 1 ? `recipe/${page - 1}` : "recipe")}><ChevronLeft /> Back</Button>
         {page < total
           ? <Button size="lg" className="h-12" onClick={() => go(`recipe/${page + 1}`)}>{page === 0 ? "Start cooking" : "Next step"} <ChevronRight /></Button>
-          : <Button size="lg" className="h-12" onClick={() => go("")}>Done</Button>}
+          : <Button size="lg" className="h-12" onClick={() => go("done")}>Done</Button>}
       </footer>
 
       <Sheet open={settings} onOpenChange={setSettings}>
@@ -645,8 +720,9 @@ export default function App() {
   const [s, set] = useSettings();
   // Leaving the scanner by any route always gives the camera back
   React.useEffect(() => { if (route.name !== "scan") stopAr(); }, [route.name]);
-  React.useEffect(() => { document.documentElement.classList.toggle("km-recipe", route.name === "recipe"); }, [route.name]);
+  React.useEffect(() => { document.documentElement.classList.toggle("km-recipe", route.name === "recipe" || route.name === "done"); }, [route.name]);
   if (route.name === "scan") return <Scan s={s} set={set} />;
   if (route.name === "recipe") return <Recipe page={route.page} s={s} set={set} />;
+  if (route.name === "done") return <Done s={s} />;
   return <Home s={s} set={set} />;
 }
