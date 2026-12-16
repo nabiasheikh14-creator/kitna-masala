@@ -50,7 +50,7 @@ function Tiles() {
     { id: "lt", c: "rgba(243,232,204,.085)", o: 0 },
   ];
   return (
-    <div aria-hidden className="km-tiles pointer-events-none absolute inset-0">
+    <div aria-hidden className="km-tiles pointer-events-none absolute inset-0 opacity-90">
       <svg className="absolute inset-0 h-full w-full">
         <defs>
           {layers.map((l) => (
