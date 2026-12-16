@@ -41,12 +41,15 @@ export interface MeasureProps extends React.HTMLAttributes<HTMLDivElement> {
   urdu?: string;
   /** "sachet" or "sachets". */
   unit?: string;
+  /** Shown under the answer, across the card: e.g. the real box. */
+  footer?: React.ReactNode;
 }
 
 /** "Bas itna." The one answer the app exists to give: how much of the sachet to use. */
 export const Measure = React.forwardRef<HTMLDivElement, MeasureProps>(
-  ({ fraction, value, grams, serves, tone = "normal", urdu, unit = "sachet", className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex items-center gap-5 rounded-lg border border-border bg-card px-5 py-4 text-card-foreground", className)} {...props}>
+  ({ fraction, value, grams, serves, tone = "normal", urdu, unit = "sachet", footer, className, ...props }, ref) => (
+    <div ref={ref} className={cn("overflow-hidden rounded-lg border border-border bg-card text-card-foreground", className)} {...props}>
+    <div className="flex items-center gap-5 px-5 py-4">
       <SachetGauge value={value} tone={tone} />
       <div className="min-w-0">
         <p className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-brand-ink">Bas itna</p>
@@ -63,6 +66,8 @@ export const Measure = React.forwardRef<HTMLDivElement, MeasureProps>(
           </p>
         ) : null}
       </div>
+    </div>
+    {footer ? <div className="border-t border-border">{footer}</div> : null}
     </div>
   )
 );

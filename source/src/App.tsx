@@ -14,7 +14,11 @@ import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./ui/sheet";
 import { cn } from "./ui/utils";
-import { BRANDS, MAX_SERVES, RECIPE, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Settings } from "./data";
+import { BRANDS, INGREDIENT_PHOTOS, MAX_SERVES, RECIPE, STEP_PHOTOS, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Photo, type Settings } from "./data";
+
+function PhotoCredit({ p, className }: { p: Photo; className?: string }) {
+  return <a href={p.page} target="_blank" rel="noopener" className={cn("text-[12px] text-muted-foreground underline-offset-2 hover:underline", className)}>Photo: {p.by} on Unsplash</a>;
+}
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { CompareSection } from "./CompareSection";
@@ -546,17 +550,28 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
             <h1 className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-[-0.025em]">{RECIPE.name}</h1>
             {s.urdu ? <Urdu className="mt-1 text-[22px] leading-[44px] text-muted-foreground">{RECIPE.urdu}</Urdu> : null}
             <Measure className="mt-6" fraction={<Amount whole={m.whole} num={m.num} den={m.den} />} unit={unit}
-              value={m.whole && m.den === 1 ? 1 : m.rem} grams={m.grams} serves={s.serves} tone={s.spice} urdu={s.urdu ? m.urdu : undefined} />
+              value={m.whole && m.den === 1 ? 1 : m.rem} grams={m.grams} serves={s.serves} tone={s.spice} urdu={s.urdu ? m.urdu : undefined}
+              footer={
+                <div className="flex items-center gap-3 px-5 py-3">
+                  <img src="img/shan-bombay-biryani.jpg" alt="The Shan Special Bombay Biryani box" className="h-14 w-10 shrink-0 rounded-sm object-cover shadow-sm" />
+                  <p className="text-[13px] leading-5 text-muted-foreground">From this box: <span className="font-semibold text-foreground">two sachets of {RECIPE.sachetGrams} g</span>, each one feeds {RECIPE.sachetServes}.</p>
+                </div>
+              } />
             {m.whole && m.den > 1 ? <p className="mt-2 text-[13px] text-muted-foreground">Use one whole sachet, then cut the second at the line.</p> : null}
-            <h2 className="mb-3 mt-8 text-[20px] font-bold">You'll need</h2>
+            <h2 className="mb-3 mt-8 text-[20px] font-bold">What else you'll need</h2>
             <IngredientList
               items={[
-                { name: `${RECIPE.brand} masala`, qty: `${m.fraction} ${unit}`, note: `About ${m.grams} g`, highlight: true },
-                ...(s.spice === "mild" ? [{ name: "Extra salt", qty: "1/4 tsp", note: "Mild uses half the masala, and the salt is in it. Start here and taste after step 2" }] : []),
-                ...RECIPE.ingredients.map((i) => ({ name: i.name, qty: qty(i, s), note: i.note })),
+                ...(s.spice === "mild" ? [{ name: "Extra salt", qty: "1/4 tsp", note: "Mild uses half the masala, and the salt is in it. Start here and taste after step 2", img: INGREDIENT_PHOTOS["Extra salt"]?.src + "&w=160&h=160" }] : []),
+                ...RECIPE.ingredients.map((i) => ({ name: i.name, qty: qty(i, s), note: i.note, img: INGREDIENT_PHOTOS[i.name] ? INGREDIENT_PHOTOS[i.name].src + "&w=160&h=160" : "" })),
               ]}
             />
             <p className="mt-3 text-[13px] text-muted-foreground">Scaled from the box: one sachet feeds {RECIPE.sachetServes}.</p>
+            <details className="mt-2 text-[12px] text-muted-foreground">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center underline-offset-2 hover:underline">Ingredient photo credits</summary>
+              <ul className="mt-1 space-y-1 pb-2">
+                {Object.entries(INGREDIENT_PHOTOS).map(([n, p]) => <li key={n}>{n}: <a href={p.page} target="_blank" rel="noopener" className="underline underline-offset-2">{p.by}</a> on Unsplash</li>)}
+              </ul>
+            </details>
             <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="mt-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-card px-4 py-3 hover:bg-accent">
               <span>
                 <span className="flex items-center gap-2 text-[15px] font-semibold"><Play className="size-4" /> {RECIPE.videoLabel}</span>
@@ -567,6 +582,12 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
           </>
         ) : step ? (
           <>
+            {STEP_PHOTOS[page - 1] ? (
+              <figure className="-mx-5 mb-5 md:mx-0">
+                <img src={STEP_PHOTOS[page - 1].src + "&w=900&h=560"} alt="" className="aspect-[16/10] w-full bg-secondary object-cover md:rounded-lg" />
+                <figcaption className="px-5 pt-1.5 md:px-0"><PhotoCredit p={STEP_PHOTOS[page - 1]} /></figcaption>
+              </figure>
+            ) : null}
             <Label>Step {page}</Label>
             <h1 className="mt-2 text-[32px] font-extrabold leading-[1.08] tracking-[-0.025em]">{step.title}</h1>
             {s.urdu ? <Urdu className="mt-1 text-[20px] leading-10 text-muted-foreground">{step.ur}</Urdu> : null}

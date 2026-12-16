@@ -8,6 +8,33 @@ export type Spice = "normal" | "mild";
 export interface Settings { serves: number; spice: Spice; urdu?: boolean }
 export const MAX_SERVES = 12; // a box is two sachets, 6 each
 
+/** A stock photo hotlinked from Unsplash (free licence; credit shown with it). */
+export interface Photo { src: string; by: string; page: string }
+const un = (id: string, by: string, slug: string): Photo => ({
+  src: `https://images.unsplash.com/${id}?auto=format&fit=crop&q=70`,
+  by, page: `https://unsplash.com/photos/${slug}`,
+});
+/** Reference photos for each ingredient, keyed by its name in RECIPE.ingredients. */
+export const INGREDIENT_PHOTOS: Record<string, Photo> = {
+  "Meat on bones": un("photo-1759493321741-883fbf9f433c", "Satmar Meats", "raw-chicken-pieces-with-vegetables-on-a-wooden-board-1pj56A6OQgA"),
+  "Basmati rice": un("photo-1586201375761-83865001e31c", "Pierre Bamin", "raw-white-rice-grains-background--LdilhDx3sk"),
+  "Onions": un("photo-1742845794669-3ff1b66b8483", "Benjamin Jauregui", "finely-chopped-red-onions-ready-for-cooking-fo1Pa_mqbfo"),
+  "Tomatoes": un("photo-1760445529215-6fedada394cd", "Ahmet Koç", "hands-chopping-fresh-tomatoes-on-a-wooden-cutting-board-Hqz7Kna0IaM"),
+  "Potatoes": un("photo-1518977676601-b53f82aba655", "Lars Blankers", "brown-potato-lot-B0s3Xndk6tw"),
+  "Plain yogurt": un("photo-1571212515416-fef01fc43637", "micheile henderson", "a-bowl-of-yogurt-with-a-spoon-in-it-NFHeBysjCTI"),
+  "Cooking oil": un("photo-1768689033119-c3ac1e437d20", "Xavier von Erlach", "golden-oil-pouring-from-a-metal-spout-into-a-container-dDWVq_XEhus"),
+  "Garlic paste": un("photo-1625229466998-42ee9c597290", "Towfiqu barbhuiya", "garlic-on-brown-wooden-bowl-BQqNSRPWcRA"),
+  "Extra salt": un("photo-1558394299-f2e6198506a6", "Josh Massey", "white-and-black-granules-in-bwols-eX210KFTYRM"),
+  "Ginger paste": un("photo-1630623093145-f606591c2546", "NoonBrew", "a-ginger-root-and-a-piece-of-ginger-on-a-white-surface-ziCb4_EKmak"),
+};
+/** One photo at the top of each step, in order. */
+export const STEP_PHOTOS: Photo[] = [
+  un("photo-1601226809600-3f43ad5356cf", "Carlos Fernández", "person-holding-black-frying-pan-with-cooked-food-UjIkvPvfsFY"),
+  un("photo-1603496987351-f84a3ba5ec85", "Dr Muhammad Amer", "brown-and-green-food-on-gray-tray-hEMOwugpjJk"),
+  un("photo-1777726041709-7e2875bfa0e0", "Shoeib Abolhassani", "close-up-of-fluffy-white-basmati-rice-grains-WRYcMUQWyRc"),
+  un("photo-1563379091339-03b21ab4a4f8", "Omkar Jadhav", "two-plates-of-food-on-a-black-table-o5XB6XwTb1I"),
+];
+
 export const RECIPE = {
   id: "shan-special-bombay-biryani",
   brand: "Shan",

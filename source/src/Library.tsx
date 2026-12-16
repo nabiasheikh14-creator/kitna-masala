@@ -134,6 +134,14 @@ export function Library({ onScan }: { onScan: () => void }) {
             </Shelf>
           ))}
         </div>
+        {all && rows.length > LIMIT ? (
+          <div className="sticky bottom-4 z-30 mt-10 flex justify-center">
+            <button onClick={() => { setAll(false); document.getElementById("boxes")?.scrollIntoView({ behavior: "smooth" }); }}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-input bg-card/95 px-5 text-[14px] font-semibold shadow-lg backdrop-blur hover:bg-accent">
+              Show less <span className="tabular-nums text-muted-foreground">· {rows.length} boxes</span>
+            </button>
+          </div>
+        ) : null}
       </div>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-5">
         {note ? (
