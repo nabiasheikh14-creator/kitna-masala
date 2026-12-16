@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "./ui/utils";
+import { CalloutBox, Leader } from "./Callout";
 
 const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 const PALE = [236, 222, 186], GOLD = [196, 112, 38], DEEP = [140, 66, 20];
@@ -66,13 +67,16 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
   const match = p >= 0.8;
   const mins = Math.max(0, Math.round((1 - Math.min(1, p / 0.8)) * 6));
 
-  const Note = ({ n, title, body, className }: { n: string; title: string; body: string; className?: string }) => (
-    <div className={cn("max-w-[15rem]", className)}>
-      <p className="text-[11px] font-bold tabular-nums text-brand">{n}</p>
-      <p className="mt-1 text-[17px] font-bold leading-6">{title}</p>
-      <p className="mt-1 text-[14px] leading-[21px] opacity-65">{body}</p>
-    </div>
-  );
+  const wrap = React.useRef<HTMLDivElement>(null);
+  const phone = React.useRef<HTMLDivElement>(null);
+  const box = React.useRef<HTMLDivElement>(null);
+  const NOTES = [
+    { t: "Your pot, live", d: "The top half is your camera, pointed into the pan.", at: [0.5, 0.33] as [number, number] },
+    { t: "Someone else's pot, same moment", d: "Underneath, a real kitchen at this exact step, on loop. Ammi's own photos go here next.", at: [0.5, 0.64] as [number, number] },
+    { t: "What you're looking for", d: "In plain words, so you're not guessing what “the oil separates” means.", at: [0.35, 0.915] as [number, number] },
+  ];
+  const n = Math.min(NOTES.length - 1, Math.floor(Math.min(p, 0.999) / 0.8 * NOTES.length));
+  const note = NOTES[Math.min(n, NOTES.length - 1)];
 
   return (
     <section id="ammi" ref={ref} className="relative h-[260svh] bg-primary text-primary-foreground">
@@ -81,21 +85,14 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
         <div aria-hidden className="absolute left-1/2 top-[58%] h-[70vh] w-[70vh] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background] duration-500"
           style={{ background: `radial-gradient(circle, rgba(249,96,21,${0.1 + t * 0.18}), transparent 65%)` }} />
 
-        <div className="relative mx-auto w-full max-w-6xl px-5 pt-20 text-center md:px-8 md:pt-24">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Compare your pot</p>
-          <h2 className="mx-auto mt-3 max-w-3xl text-[32px] font-extrabold leading-[1.04] tracking-[-0.035em] md:text-[56px]">
-            Not sure it's ready? <span className="opacity-55">Hold your phone over the pot.</span>
+        <div className="relative mx-auto w-full max-w-6xl px-5 pt-20 md:px-8 md:pt-24">
+          <h2 className="max-w-2xl text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[48px]">
+            “Bhuno until the oil separates.” <span className="text-brand">Okay, but what does that look like?</span>
           </h2>
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-6 px-5 pb-6 md:grid-cols-[1fr_auto_1fr] md:gap-12 md:px-8 md:pb-10">
-          <div className="hidden flex-col items-end gap-16 text-right md:flex">
-            <Note n="01" title="Your pot, live" body="The camera shows your pan as it cooks." />
-            <Note n="03" title="What to look for" body="In plain words, under every step." />
-          </div>
-
-          {/* the phone */}
-          <div className="relative mx-auto h-[min(58svh,560px)] md:h-full md:max-h-[600px] md:min-h-0" style={{ aspectRatio: "9 / 19" }}>
+        <div ref={wrap} className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-10 px-5 pb-6 md:flex-row md:gap-28 md:px-8">
+          <div ref={phone} className="relative mx-auto shrink-0" style={{ height: "min(49svh, 600px)", aspectRatio: "9 / 19" }}>
             <div className="absolute inset-0 rounded-[40px] bg-[#120b09] p-[8px] shadow-[0_50px_90px_-30px_rgba(0,0,0,.7),inset_0_0_0_1.5px_rgba(255,255,255,.08)]">
               <div className="relative flex h-full flex-col overflow-hidden rounded-[32px] bg-[#2E1512]">
                 <div className="absolute left-1/2 top-2 z-10 h-[16px] w-[64px] -translate-x-1/2 rounded-full bg-black" />
@@ -119,22 +116,21 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
               </div>
             </div>
             {/* the verdict, outside the phone: the cook decides, the app doesn't */}
-            <div className={cn("absolute -right-4 top-[22%] rotate-6 rounded-md px-3 py-2 text-[12px] font-extrabold shadow-xl transition-all duration-500 md:-right-24 max-md:-right-10",
+            <div className={cn("absolute z-30 hidden -rotate-6 whitespace-nowrap rounded-md px-3 py-2 text-[12px] font-extrabold shadow-xl transition-all duration-500 md:-left-32 md:top-[20%] md:block",
               match ? "scale-100 bg-brand text-brand-foreground opacity-100" : "scale-90 bg-[#F3E8CC] text-foreground opacity-95")}>
               {match ? "They match. Next step →" : `Not yet · about ${mins} min`}
             </div>
           </div>
 
-          <div className="hidden flex-col items-start gap-16 md:flex">
-            <Note n="02" title="The same moment, elsewhere" body="A real kitchen at this exact stage, looping. Ammi's photos are coming." />
-            <div>
-              <Button variant="brand" size="lg" onClick={onTry}>Try it on a step <ArrowRight /></Button>
+          <div className="flex w-full max-w-[330px] flex-col gap-4 md:max-w-[300px]">
+            <CalloutBox boxRef={box} step={n + 1} kicker={`${n + 1} of ${NOTES.length}`} total={NOTES.length} title={note.t} body={note.d} tone="cream" />
+            <div className="flex items-center justify-between gap-3">
+              <Button variant="brand" onClick={onTry}>Try it on a step <ArrowRight /></Button>
+              <span className={cn("rotate-3 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-extrabold transition-colors duration-500 md:hidden",
+                match ? "bg-brand text-brand-foreground" : "bg-[#F3E8CC] text-foreground")}>{match ? "They match ✓" : `Not yet · ${mins} min`}</span>
             </div>
           </div>
-
-          <div className="flex justify-center md:hidden">
-            <Button variant="brand" onClick={onTry}>Try it on a step <ArrowRight /></Button>
-          </div>
+          <Leader wrap={wrap} phone={phone} box={box} target={note.at} tone="cream" deps={[n]} />
         </div>
 
         {/* scroll meter */}

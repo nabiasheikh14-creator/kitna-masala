@@ -10,56 +10,39 @@ import { masala, type Settings } from "./data";
 const SERVES = [1, 2, 4, 6];
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- The embossed jaali field, lit from the pointer ---------- */
-const LAYERS = [
-  { id: "shadow", color: "rgba(0,0,0,.4)", dx: 1, cls: "" },
-  { id: "base", color: "rgba(243,232,204,.07)", dx: 0, cls: "" },
-  { id: "light", color: "rgba(255,214,170,.5)", dx: 0, cls: "km-jaali-light" },
-];
-function Jaali() {
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const el = ref.current!.parentElement!;
-    let raf = 0, tx = 0.7, ty = 0.35, x = tx, y = ty, last = performance.now(), touched = false;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      const r = el.getBoundingClientRect();
-      tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; touched = true; last = performance.now();
-    };
-    const tick = (t: number) => {
-      // with no mouse, the light drifts slowly on its own
-      if (!touched || t - last > 4000) { tx = 0.62 + Math.cos(t / 5200) * 0.28; ty = 0.45 + Math.sin(t / 4100) * 0.3; }
-      x += (tx - x) * 0.06; y += (ty - y) * 0.06;
-      const light = ref.current?.querySelector<HTMLElement>(".km-jaali-light");
-      if (light) {
-        const m = `radial-gradient(circle 340px at ${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%)`;
-        light.style.webkitMaskImage = m; light.style.maskImage = m;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    if (!reduced()) { el.addEventListener("pointermove", move); raf = requestAnimationFrame(tick); }
-    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); };
-  }, []);
+/* ---------- Kitchen tiles ----------
+   Square glazed tiles like a Pakistani kitchen wall: grout lines, a quarter-circle at each
+   corner (so four tiles make a circle where they meet) and a four-point star in the middle.
+   Pressed into the brown like a deboss: a dark edge and a light edge a pixel apart. Static. */
+const TILE = 72;
+function TileMotif({ color }: { color: string }) {
+  const h = TILE / 2, r = TILE * 0.3, k = TILE * 0.17;
   return (
-    <div ref={ref} aria-hidden className="km-jaali pointer-events-none absolute inset-0">
-      {/* Each layer is its own svg, so the light can be masked as an HTML element:
-          Safari ignores CSS masks on shapes inside an svg. */}
-      {LAYERS.map((l) => (
-        <div key={l.id} className={cn("absolute inset-0", l.cls)}>
-          <svg className="absolute inset-0 h-full w-full">
-            <defs>
-              <pattern id={`km-ogee-${l.id}`} width="44" height="64" patternUnits="userSpaceOnUse" x={l.dx} y={l.dx}>
-                <g fill="none" stroke={l.color} strokeWidth="1.1">
-                  <path d="M22 2 C31 12 42 18 42 32 C42 46 31 52 22 62 C13 52 2 46 2 32 C2 18 13 12 22 2 Z" />
-                  <path d="M22 20 L26 32 L22 44 L18 32 Z" />
-                </g>
-                <g fill={l.color}><circle cx="0" cy="0" r="2.2" /><circle cx="44" cy="0" r="2.2" /><circle cx="0" cy="64" r="2.2" /><circle cx="44" cy="64" r="2.2" /></g>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill={`url(#km-ogee-${l.id})`} />
-          </svg>
-        </div>
-      ))}
+    <g fill="none" stroke={color} strokeWidth="1.1">
+      <rect x="0.5" y="0.5" width={TILE - 1} height={TILE - 1} />
+      <path d={`M0 ${r} A${r} ${r} 0 0 0 ${r} 0 M${TILE - r} 0 A${r} ${r} 0 0 0 ${TILE} ${r} M${TILE} ${TILE - r} A${r} ${r} 0 0 0 ${TILE - r} ${TILE} M${r} ${TILE} A${r} ${r} 0 0 0 0 ${TILE - r}`} />
+      <path d={`M${h} ${h - k * 1.6} Q${h} ${h} ${h + k * 1.6} ${h} Q${h} ${h} ${h} ${h + k * 1.6} Q${h} ${h} ${h - k * 1.6} ${h} Q${h} ${h} ${h} ${h - k * 1.6} Z`} />
+      <circle cx={h} cy={h} r={k * 0.35} />
+    </g>
+  );
+}
+function Tiles() {
+  const layers = [
+    { id: "dk", c: "rgba(0,0,0,.42)", o: 1 },
+    { id: "lt", c: "rgba(243,232,204,.085)", o: 0 },
+  ];
+  return (
+    <div aria-hidden className="km-tiles pointer-events-none absolute inset-0">
+      <svg className="absolute inset-0 h-full w-full">
+        <defs>
+          {layers.map((l) => (
+            <pattern key={l.id} id={`km-tile-${l.id}`} width={TILE} height={TILE} patternUnits="userSpaceOnUse" x={l.o} y={l.o}>
+              <TileMotif color={l.c} />
+            </pattern>
+          ))}
+        </defs>
+        {layers.map((l) => <rect key={l.id} width="100%" height="100%" fill={`url(#km-tile-${l.id})`} />)}
+      </svg>
     </div>
   );
 }
@@ -200,25 +183,19 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
   return (
     <section className="km-hero relative isolate overflow-hidden bg-primary text-primary-foreground">
       <div className="km-linen absolute inset-0" aria-hidden />
-      <Jaali />
+      <Tiles />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-primary to-transparent" />
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-28 md:grid-cols-[1.08fr_1fr] md:gap-10 md:px-8 md:pb-28 md:pt-36">
         <div>
-          <p className="km-rise text-[11px] font-bold uppercase tracking-[0.18em] text-brand" style={{ ["--d" as any]: "100ms" }}>
-            A measuring helper for boxed masala
-          </p>
-          <h1 className="mt-6 text-[54px] font-extrabold leading-[0.96] tracking-[-0.04em] sm:text-[72px] lg:text-[92px]">
+          <h1 className="text-[54px] font-extrabold leading-[0.96] tracking-[-0.04em] sm:text-[72px] lg:text-[92px]">
             <span className="km-line"><span style={{ ["--d" as any]: "180ms" }}>Kitna</span></span>{" "}
             <span className="km-line"><span style={{ ["--d" as any]: "260ms" }}>masala?</span></span>
             <br />
             <span className="km-line"><span className="text-brand" style={{ ["--d" as any]: "380ms" }}>Bas itna.</span></span>
           </h1>
-          <p dir="rtl" lang="ur" className="km-rise mt-5 text-right font-urdu text-[30px] leading-[60px] opacity-70 md:text-left" style={{ ["--d" as any]: "520ms" }}>
-            کتنا مصالحہ؟ بس اتنا۔
-          </p>
-          <p className="km-rise mt-4 max-w-[30rem] text-[17px] leading-7 opacity-75" style={{ ["--d" as any]: "600ms" }}>
-            Point your phone at the box. The camera marks exactly how much of the sachet to use for the people you're cooking for, then walks you through the rest.
+          <p className="km-rise mt-6 max-w-[30rem] text-[17px] leading-7 opacity-80" style={{ ["--d" as any]: "600ms" }}>
+            Ammi never measured. She'd tip the packet, look at the pot, and tip a little more. If you're cooking for two, far from her kitchen, point your phone at the box and it'll show you where to stop.
           </p>
           <div className="km-rise mt-9 grid grid-cols-2 gap-2 sm:flex sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
             <Button variant="brand" size="lg" onClick={onStart} className="px-4 sm:px-6"><Camera /> Start camera</Button>
@@ -226,20 +203,17 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
               <span className="hidden sm:inline">No box?&nbsp;</span>See the recipe
             </Button>
           </div>
-          <p className="km-rise mt-4 text-[13px] opacity-55" style={{ ["--d" as any]: "760ms" }}>Runs in your phone's browser. Nothing to install.</p>
+          <p className="km-rise mt-4 text-[13px] opacity-55" style={{ ["--d" as any]: "760ms" }}>Works in your phone's browser, no app to download.</p>
         </div>
 
         {/* the specimen card */}
         <div className="relative mx-auto w-full max-w-[380px] md:max-w-[420px]">
-          <div className="km-card-in">
+          <div className="km-card-in"><div className="km-tilt">
             <div className="km-float">
-              <p className="sr-only">Example: the share of one sachet for 1, 2, 4 or 6 people.</p>
+              <p className="sr-only">Example: the share of one sachet of Shan Special Bombay Biryani for 1, 2, 4 or 6 people.</p>
               <div className="km-lace">
                 <div className="km-lace-in px-6 pb-6 pt-5 text-foreground">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                    <span>Specimen Nº 01</span><span className="pr-14 md:pr-16">Shan</span>
-                  </div>
-                  <div className="mx-auto mt-4 w-[62%]"><Sachet value={m.value} /></div>
+                  <div className="mx-auto mt-2 w-[62%]"><Sachet value={m.value} /></div>
                   <div className="mt-4 flex items-end justify-between gap-3 border-t border-foreground/15 pt-4">
                     <div aria-live="polite">
                       <p key={m.fraction} className="km-tick text-[52px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{m.fraction}</p>
@@ -265,6 +239,7 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
                 </div>
               </div>
             </div>
+          </div>
           </div>
           <Stamp className="km-stamp-in-anim absolute -right-3 -top-8 md:-right-10 md:-top-10" />
           <Seal className="km-seal-in absolute -bottom-12 -left-3 w-[96px] md:-bottom-16 md:-left-20 md:w-[128px]" />
