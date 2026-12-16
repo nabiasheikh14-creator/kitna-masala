@@ -372,11 +372,10 @@ function askCamera() {
 function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: string; photo: string; onClose: () => void }) {
   const video = React.useRef<HTMLVideoElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
-  const [debug, setDebug] = React.useState("starting");
   // Paint the camera onto a canvas as well: if Safari decodes the feed but doesn't
-  // draw the video element, the canvas still shows it. Also report what the feed is doing.
+  // draw the video element, the canvas still shows it.
   React.useEffect(() => {
-    let raf = 0, frames = 0, last = -1;
+    let raf = 0;
     const paint = () => {
       const v = video.current, c = canvas.current;
       if (v && c && v.readyState >= 2 && v.videoWidth) {
@@ -386,17 +385,11 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
         const k = Math.max(W / v.videoWidth, H / v.videoHeight);
         const w = v.videoWidth * k, h = v.videoHeight * k;
         c.getContext("2d")?.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
-        if (v.currentTime !== last) { frames++; last = v.currentTime; }
       }
       raf = requestAnimationFrame(paint);
     };
     raf = requestAnimationFrame(paint);
-    const rep = setInterval(() => {
-      const v = video.current;
-      const tr = (v?.srcObject as MediaStream | null)?.getVideoTracks?.()[0];
-      setDebug(`track ${tr ? tr.readyState + (tr.muted ? " muted" : "") + (tr.enabled ? "" : " off") : "none"} · video ${v?.readyState ?? "-"}${v?.paused ? " paused" : ""} ${v?.videoWidth ?? 0}×${v?.videoHeight ?? 0} · frames ${frames}`);
-    }, 500);
-    return () => { cancelAnimationFrame(raf); clearInterval(rep); };
+    return () => { cancelAnimationFrame(raf); };
   }, []);
   const [err, setErr] = React.useState("");
   // Ammi's own photo of this stage, once she adds it. Until then, the other cook's.
