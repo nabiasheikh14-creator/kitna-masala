@@ -183,7 +183,7 @@ function Footer() {
         </p>
         <details className="-mt-4 max-w-md text-[12px] leading-5 text-muted-foreground">
           <summary className="inline-flex min-h-11 cursor-pointer items-center underline-offset-2 hover:underline">Photo credits</summary>
-          <p className="pb-2">Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Box photo of Shan Special Bombay Biryani by the author. Cooking stills in Compare your pot © <a className="underline underline-offset-2" href="https://www.youtube.com/shorts/Im_DavKuvps" target="_blank" rel="noopener">Sweety's Home Cooking</a>, used with her permission. Ingredient and step photos from Unsplash, credited on the recipe.</p>
+          <p className="pb-2">Cooking photos by Ammi, in our kitchen. Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). The last step's photo in Compare your pot © <a className="underline underline-offset-2" href="https://www.youtube.com/shorts/Im_DavKuvps" target="_blank" rel="noopener">Sweety's Home Cooking</a>, used with her permission, until Ammi's replaces it. A few ingredient photos and the last step's photo from Unsplash, credited on the recipe.</p>
         </details>
       </div>
     </footer>
