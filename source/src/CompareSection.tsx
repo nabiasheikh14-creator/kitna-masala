@@ -72,8 +72,8 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
   const box = React.useRef<HTMLDivElement>(null);
   const phoneH = usePhoneFit(wrap, { boxMin: 150 });
   const NOTES = [
-    { t: "Your pot, live", d: "The top half is your camera, pointed into the pan.", at: [0.5, 0.33] as [number, number] },
-    { t: "Same step, real kitchen", d: "Underneath, a real kitchen at this exact step, on loop. Ammi's own photos go here next.", at: [0.5, 0.64] as [number, number] },
+    { t: "Your pot, live", d: "On the left, your camera, pointed into the pan.", at: [0.27, 0.48] as [number, number] },
+    { t: "Ammi's pot", d: "On the right, Ammi's own pot at this exact step, photographed in our kitchen.", at: [0.73, 0.48] as [number, number] },
     { t: "What you're looking for", d: "In plain words, so you're not guessing what “the oil separates” means.", at: [0.35, 0.915] as [number, number] },
   ];
   const n = Math.min(NOTES.length - 1, Math.floor(Math.min(p, 0.999) / 0.8 * NOTES.length));
@@ -93,7 +93,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
         </div>
 
         <div ref={wrap} className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-row items-center justify-center gap-4 px-5 pb-4 md:flex-row md:gap-28 md:px-8">
-          <div ref={phone} role="img" aria-label="A phone comparing your pot with the same step from a real kitchen" className="relative mx-auto shrink-0" style={{ height: phoneH ?? "min(86vw, calc(100svh - 250px), 600px)", aspectRatio: "9 / 19" }}>
+          <div ref={phone} role="img" aria-label="A phone comparing your pot with Ammi's pot at the same step" className="relative mx-auto shrink-0" style={{ height: phoneH ?? "min(86vw, calc(100svh - 250px), 600px)", aspectRatio: "9 / 19" }}>
             <div aria-hidden className="absolute inset-0 rounded-[40px] bg-[#120b09] p-[8px] shadow-[0_50px_90px_-30px_rgba(0,0,0,.7),inset_0_0_0_1.5px_rgba(255,255,255,.08)]">
               <div className="relative h-full overflow-hidden rounded-[32px] bg-[#2E1512]">
                <Scaled>
@@ -103,14 +103,16 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
                   <span>Compare your pot</span>
                   <span className="grid size-5 place-items-center rounded-full bg-[#F3E8CC] text-foreground"><X className="size-3" /></span>
                 </div>
-                <div className="grid flex-1 grid-rows-2 gap-1.5 px-1.5">
-                  {[{ label: "Your pot", tt: t }, { label: "Same step", tt: 0.85 }].map(({ label, tt }, i) => (
-                    <div key={label} className="relative overflow-hidden rounded-[14px] bg-black">
-                      <Pot t={tt} className={cn("absolute left-1/2 top-1/2 h-[130%] -translate-x-1/2 -translate-y-1/2", i === 0 && "km-wobble")} />
-                      <span className="absolute left-2 top-2 rounded-full bg-[#2E1512]/80 px-2 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.14em]">{label}</span>
-                      {i === 0 ? <div className="km-frame absolute inset-[14%] opacity-50" /> : null}
-                    </div>
-                  ))}
+                <div className="grid flex-1 grid-cols-2 gap-1.5 px-1.5">
+                  <div className="relative overflow-hidden rounded-[14px] bg-black">
+                    <Pot t={t} className="km-wobble absolute left-1/2 top-1/2 w-[125%] -translate-x-1/2 -translate-y-1/2" />
+                    <span className="absolute left-1.5 top-2 rounded-full bg-[#2E1512]/80 px-1.5 py-0.5 text-[6.5px] font-bold uppercase tracking-[0.12em]">Your pot</span>
+                    <div className="km-frame absolute inset-[14%] opacity-50" />
+                  </div>
+                  <div className="relative overflow-hidden rounded-[14px] bg-black">
+                    <img src="refs/step1.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    <span className="absolute left-1.5 top-2 rounded-full bg-[#2E1512]/80 px-1.5 py-0.5 text-[6.5px] font-bold uppercase tracking-[0.12em]">Ammi's pot</span>
+                  </div>
                 </div>
                 <div className="px-3 pb-5 pt-2">
                   <p className="text-[7px] font-bold uppercase tracking-[0.14em] opacity-60">Look for</p>
