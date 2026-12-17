@@ -37,7 +37,7 @@ export const STEP_PHOTOS: Photo[] = [
   ammi("img/ammi-step2.jpg"),
   ammi("img/ammi-step3.jpg"),
   ammi("img/ammi-step4.jpg"),
-  un("photo-1697155406055-2db32d47ca07", "Rashpal Singh", "a-pan-filled-with-rice-and-broccoli-on-top-of-a-stove-3tpobXvtAEw"),
+  ammi("img/ammi-step5.jpg"),
 ];
 
 export const RECIPE = {
@@ -92,7 +92,7 @@ export function steps(f: number): Step[] {
       tip: "",
       ref: "refs/step1.jpg",
       clip: [2, 5],
-      photo: "refs/sweety/step1.jpg",
+      photo: "",
     },
     {
       title: "Meat and masala",
@@ -102,7 +102,7 @@ export function steps(f: number): Step[] {
       tip: "",
       ref: "refs/step2.jpg",
       clip: [5, 13.5],
-      photo: "refs/sweety/step2.jpg",
+      photo: "",
       timer: 600,
       timerLabel: "Stir-fry · 10 min",
     },
@@ -114,7 +114,7 @@ export function steps(f: number): Step[] {
       tip: "",
       ref: "refs/step3.jpg",
       clip: [14, 17],
-      photo: "refs/sweety/step3.jpg",
+      photo: "",
     },
     {
       title: "Layer",
@@ -130,11 +130,11 @@ export function steps(f: number): Step[] {
       title: "Dum",
       ur: "ڈھک کر ہلکی آنچ پر دم دیں",
       body: "Cover tightly and cook **on low for 5 to 10 minutes**. **Mix gently** before serving.",
-      look: "Steam rising, every grain soft and separate.",
+      look: "Every grain soft and separate, the top streaked orange and red.",
       tip: "",
       ref: "refs/step5.jpg",
       clip: [23, 26.5],
-      photo: "refs/sweety/step4.jpg",
+      photo: "",
       timer: 600,
       timerLabel: "Dum · 10 min",
     },

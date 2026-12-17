@@ -183,7 +183,7 @@ function Footer() {
         </p>
         <details className="-mt-4 max-w-md text-[12px] leading-5 text-muted-foreground">
           <summary className="inline-flex min-h-11 cursor-pointer items-center underline-offset-2 hover:underline">Photo credits</summary>
-          <p className="pb-2">Cooking photos by Ammi, in our kitchen. Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). The last step's photo in Compare your pot © <a className="underline underline-offset-2" href="https://www.youtube.com/shorts/Im_DavKuvps" target="_blank" rel="noopener">Sweety's Home Cooking</a>, used with her permission, until Ammi's replaces it. A few ingredient photos and the last step's photo from Unsplash, credited on the recipe.</p>
+          <p className="pb-2">Cooking photos by Ammi, in our kitchen. Product photos © Shan Foods and National Foods, shown from their own websites (shanfoods.com, nfoods.com). Photos of rice, salt and oil from Unsplash, credited on the recipe.</p>
         </details>
       </div>
     </footer>
@@ -429,10 +429,12 @@ function Done({ s }: { s: Settings }) {
           </figure>
         ) : (
           <button onClick={() => input.current?.click()} disabled={busy}
-            className="mt-6 flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-card text-center hover:bg-accent">
-            <Camera className="size-8" />
-            <span className="text-[17px] font-bold">{busy ? "Adding the logo…" : "Take a picture of your plate"}</span>
-            <span className="max-w-[17rem] text-balance text-[14px] leading-5 text-muted-foreground">We'll put the Kitna Masala logo on it, ready to send to Ammi or your friends.</span>
+            className="relative mt-6 flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-lg border border-dashed border-input bg-card text-center hover:bg-accent">
+            <img src="img/ammi-plate.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+            <span className="absolute left-3 top-3 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Ammi's plate</span>
+            <Camera className="relative size-8" />
+            <span className="relative text-[17px] font-bold">{busy ? "Adding the logo…" : "Take a picture of your plate"}</span>
+            <span className="relative max-w-[17rem] text-balance text-[14px] leading-5 text-foreground/80">We'll put the Kitna Masala logo on it, ready to send to Ammi or your friends.</span>
           </button>
         )}
         <p aria-live="polite" className="mt-2 min-h-5 text-[13px] text-muted-foreground">{msg}</p>
