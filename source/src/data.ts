@@ -36,7 +36,7 @@ export const STEP_PHOTOS: Photo[] = [
   ammi("img/ammi-step1.jpg"),
   ammi("img/ammi-step2.jpg"),
   ammi("img/ammi-step3.jpg"),
-  ammi(""),
+  ammi("img/ammi-step4.jpg"),
   un("photo-1697155406055-2db32d47ca07", "Rashpal Singh", "a-pan-filled-with-rice-and-broccoli-on-top-of-a-stove-3tpobXvtAEw"),
 ];
 
@@ -120,7 +120,7 @@ export function steps(f: number): Step[] {
       title: "Layer",
       ur: "آدھے چاول، پھر گوشت، پھر باقی چاول",
       body: "Spread **half the rice** in the pot. Pour **the meat and masala** over it, then cover with **the rest of the rice**. Don't stir.",
-      look: "Rice on top, with the masala showing at the edges.",
+      look: "Rice over the meat, with patches of masala still peeking through.",
       tip: "",
       ref: "refs/step4.jpg",
       clip: [20, 23],
