@@ -35,7 +35,7 @@ export const INGREDIENT_PHOTOS: Record<string, Photo> = {
 export const STEP_PHOTOS: Photo[] = [
   ammi("img/ammi-step1.jpg"),
   ammi("img/ammi-step2.jpg"),
-  un("photo-1777726041709-7e2875bfa0e0", "Shoeib Abolhassani", "close-up-of-fluffy-white-basmati-rice-grains-WRYcMUQWyRc"),
+  ammi("img/ammi-step3.jpg"),
   ammi(""),
   un("photo-1697155406055-2db32d47ca07", "Rashpal Singh", "a-pan-filled-with-rice-and-broccoli-on-top-of-a-stove-3tpobXvtAEw"),
 ];
