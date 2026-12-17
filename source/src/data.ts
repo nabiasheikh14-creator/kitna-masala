@@ -98,7 +98,7 @@ export function steps(f: number): Step[] {
       title: "Meat and masala",
       ur: "گوشت اور مصالحہ ڈال کر گلنے تک پکائیں",
       body: `Add the **meat, garlic, ginger, yogurt, potatoes** and **your masala**. Stir-fry for **10 minutes**. Add water (chicken **${cups(2 * f)}**, beef or lamb **${cups(4 * f)}**), cover and cook **on low until the meat is tender**. Then turn the heat up and stir **until the oil separates**.`,
-      look: "Meat soft when pressed, a thick masala, oil sitting on top.",
+      look: "Meat soft when pressed, and dark oil pooling on top of the masala.",
       tip: "",
       ref: "refs/step2.jpg",
       clip: [5, 13.5],
