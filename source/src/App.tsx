@@ -14,9 +14,10 @@ import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./ui/sheet";
 import { cn } from "./ui/utils";
-import { BRANDS, INGREDIENT_PHOTOS, MAX_SERVES, RECIPE, STEP_PHOTOS, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Photo, type Settings } from "./data";
+import { sized, BRANDS, INGREDIENT_PHOTOS, MAX_SERVES, RECIPE, STEP_PHOTOS, TOTAL_BOXES, WORKING, masala, qty, steps, type Box, type Photo, type Settings } from "./data";
 
 function PhotoCredit({ p, className }: { p: Photo; className?: string }) {
+  if (!p.page) return <span className={cn("text-[12px] text-muted-foreground", className)}>Photo: Ammi's kitchen</span>;
   return <a href={p.page} target="_blank" rel="noopener" className={cn("text-[12px] text-muted-foreground underline-offset-2 hover:underline", className)}>Photo: {p.by} on Unsplash</a>;
 }
 import { Hero } from "./Hero";
@@ -575,13 +576,6 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
             ? <img src={refSrc} alt="Ammi's pot at this step" className="absolute inset-0 h-full w-full object-cover" />
             : <img src={photo} alt="The same step, done" className="absolute inset-0 h-full w-full object-cover" />}
           <span className={tag}>{source === "ammi" ? "Ammi's pot" : "How it should look"}</span>
-          {hasAmmi ? (
-            <div className="absolute right-3 top-3 flex rounded-full bg-foreground/80 p-0.5 text-[11px] font-bold">
-              {(["ammi", "photo"] as const).map((k) => (
-                <button key={k} onClick={() => setSource(k)} className={cn("rounded-full px-2.5 py-1", source === k && "bg-background text-foreground")}>{k === "ammi" ? "Ammi" : "Other cook"}</button>
-              ))}
-            </div>
-          ) : null}
           {source === "photo" ? (
             <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute inset-x-2 bottom-2 inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-foreground/80 px-3 text-center text-[11px] font-semibold leading-tight">
               Photo: Sweety's Home Cooking <ExternalLink className="size-3" />
@@ -650,15 +644,15 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
             <h2 className="mb-3 mt-8 text-[20px] font-bold">What else you'll need</h2>
             <IngredientList
               items={[
-                ...(s.spice === "mild" ? [{ name: "Extra salt", qty: "1/4 tsp", note: "Mild uses half the masala, and the salt is in it. Start here and taste after step 2", img: INGREDIENT_PHOTOS["Extra salt"]?.src + "&w=160&h=160" }] : []),
-                ...RECIPE.ingredients.map((i) => ({ name: i.name, qty: qty(i, s), note: i.note, img: INGREDIENT_PHOTOS[i.name] ? INGREDIENT_PHOTOS[i.name].src + "&w=160&h=160" : "" })),
+                ...(s.spice === "mild" ? [{ name: "Extra salt", qty: "1/4 tsp", note: "Mild uses half the masala, and the salt is in it. Start here and taste after step 2", img: sized(INGREDIENT_PHOTOS["Extra salt"], 160, 160) }] : []),
+                ...RECIPE.ingredients.map((i) => ({ name: i.name, qty: qty(i, s), note: i.note, img: INGREDIENT_PHOTOS[i.name] ? sized(INGREDIENT_PHOTOS[i.name], 160, 160) : "" })),
               ]}
             />
             <p className="mt-3 text-[13px] text-muted-foreground">Scaled from the box: one sachet feeds {RECIPE.sachetServes}.</p>
             <details className="mt-2 text-[12px] text-muted-foreground">
               <summary className="inline-flex min-h-11 cursor-pointer items-center underline-offset-2 hover:underline">Ingredient photo credits</summary>
               <ul className="mt-1 space-y-1 pb-2">
-                {Object.entries(INGREDIENT_PHOTOS).map(([n, p]) => <li key={n}>{n}: <a href={p.page} target="_blank" rel="noopener" className="underline underline-offset-2">{p.by}</a> on Unsplash</li>)}
+                {Object.entries(INGREDIENT_PHOTOS).map(([n, p]) => <li key={n}>{n}: {p.page ? <><a href={p.page} target="_blank" rel="noopener" className="underline underline-offset-2">{p.by}</a> on Unsplash</> : "Ammi's kitchen"}</li>)}
               </ul>
             </details>
             <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="mt-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-card px-4 py-3 hover:bg-accent">
@@ -673,7 +667,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
           <>
             {STEP_PHOTOS[page - 1] ? (
               <figure className="-mx-5 mb-5 md:mx-0">
-                <img src={STEP_PHOTOS[page - 1].src + "&w=900&h=560"} alt="" className="aspect-[16/10] w-full bg-secondary object-cover md:rounded-lg" />
+                <img src={sized(STEP_PHOTOS[page - 1], 900, 560)} alt="" className="aspect-[16/10] w-full bg-secondary object-cover md:rounded-lg" />
                 <figcaption className="px-5 pt-1.5 md:px-0"><PhotoCredit p={STEP_PHOTOS[page - 1]} /></figcaption>
               </figure>
             ) : null}

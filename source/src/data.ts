@@ -10,6 +10,10 @@ export const MAX_SERVES = 12; // a box is two sachets, 6 each
 
 /** A stock photo hotlinked from Unsplash (free licence; credit shown with it). */
 export interface Photo { src: string; by: string; page: string }
+/** Ammi's own photos, from her kitchen. */
+const ammi = (src: string): Photo => ({ src, by: "Ammi", page: "" });
+/** A photo at a given size: Unsplash resizes on request, our own files are already sized. */
+export const sized = (p: Photo, w: number, h: number) => (p.src.startsWith("http") ? `${p.src}&w=${w}&h=${h}` : p.src);
 const un = (id: string, by: string, slug: string): Photo => ({
   src: `https://images.unsplash.com/${id}?auto=format&fit=crop&q=70`,
   by, page: `https://unsplash.com/photos/${slug}`,
@@ -23,14 +27,14 @@ export const INGREDIENT_PHOTOS: Record<string, Photo> = {
   "Potatoes": un("photo-1518977676601-b53f82aba655", "Lars Blankers", "brown-potato-lot-B0s3Xndk6tw"),
   "Plain yogurt": un("photo-1571212515416-fef01fc43637", "micheile henderson", "a-bowl-of-yogurt-with-a-spoon-in-it-NFHeBysjCTI"),
   "Cooking oil": un("photo-1768689033119-c3ac1e437d20", "Xavier von Erlach", "golden-oil-pouring-from-a-metal-spout-into-a-container-dDWVq_XEhus"),
-  "Garlic paste": un("photo-1625229466998-42ee9c597290", "Towfiqu barbhuiya", "garlic-on-brown-wooden-bowl-BQqNSRPWcRA"),
+  "Garlic paste": ammi("img/ammi-paste.jpg"),
   "Extra salt": un("photo-1558394299-f2e6198506a6", "Josh Massey", "white-and-black-granules-in-bwols-eX210KFTYRM"),
-  "Ginger paste": un("photo-1630623093145-f606591c2546", "NoonBrew", "a-ginger-root-and-a-piece-of-ginger-on-a-white-surface-ziCb4_EKmak"),
+  "Ginger paste": ammi("img/ammi-paste.jpg"),
 };
 /** One photo at the top of each step, in order. */
 export const STEP_PHOTOS: Photo[] = [
-  un("photo-1601226809600-3f43ad5356cf", "Carlos Fernández", "person-holding-black-frying-pan-with-cooked-food-UjIkvPvfsFY"),
-  un("photo-1603496987351-f84a3ba5ec85", "Dr Muhammad Amer", "brown-and-green-food-on-gray-tray-hEMOwugpjJk"),
+  ammi("img/ammi-step1.jpg"),
+  ammi("img/ammi-step2.jpg"),
   un("photo-1777726041709-7e2875bfa0e0", "Shoeib Abolhassani", "close-up-of-fluffy-white-basmati-rice-grains-WRYcMUQWyRc"),
   un("photo-1563379091339-03b21ab4a4f8", "Omkar Jadhav", "two-plates-of-food-on-a-black-table-o5XB6XwTb1I"),
 ];
