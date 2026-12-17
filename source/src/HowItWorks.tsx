@@ -83,7 +83,7 @@ function ScreenCook({ on }: { on: boolean }) {
     <div className="absolute inset-0 bg-[#F3E8CC] px-4 pt-9 text-foreground">
       <div className="flex items-center gap-2">
         <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#E9DBB8]"><div className="h-full w-1/2 bg-foreground" /></div>
-        <span className="text-[8px] font-bold text-muted-foreground">Step 2 of 4</span>
+        <span className="text-[8px] font-bold text-muted-foreground">Step 2 of 5</span>
       </div>
       <p className="mt-4 text-[8px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Step 2</p>
       <p className="mt-1 text-[19px] font-extrabold leading-[1.1] tracking-[-0.02em]">Meat and masala</p>

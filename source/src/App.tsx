@@ -36,7 +36,7 @@ function parse(): Route {
   if (h === "scan") return { name: "scan" };
   if (h === "done") return { name: "done" };
   const m = h.match(/^recipe(?:\/(\d))?$/);
-  if (m) return { name: "recipe", page: Math.min(4, Number(m[1] || 0)) };
+  if (m) return { name: "recipe", page: Math.min(steps(1).length, Number(m[1] || 0)) };
   return { name: "home" };
 }
 export const go = (path: string) => { location.hash = "#/" + path; };
@@ -574,9 +574,11 @@ function Compare({ look, refSrc, photo, onClose }: { look: string; refSrc: strin
         <div className="relative overflow-hidden rounded-lg bg-black">
           {source === "ammi"
             ? <img src={refSrc} alt="Ammi's pot at this step" className="absolute inset-0 h-full w-full object-cover" />
-            : <img src={photo} alt="The same step, done" className="absolute inset-0 h-full w-full object-cover" />}
+            : photo
+              ? <img src={photo} alt="The same step, done" className="absolute inset-0 h-full w-full object-cover" />
+              : <div className="absolute inset-0 flex items-center p-4 text-[14px] font-semibold leading-5 text-background/80">Ammi's photo of this step is coming. Until then, check your pot against the note below.</div>}
           <span className={tag}>{source === "ammi" ? "Ammi's pot" : "How it should look"}</span>
-          {source === "photo" ? (
+          {source === "photo" && photo ? (
             <a href={RECIPE.videoUrl} target="_blank" rel="noopener" className="absolute inset-x-2 bottom-2 inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-foreground/80 px-3 text-center text-[11px] font-semibold leading-tight">
               Photo: Sweety's Home Cooking <ExternalLink className="size-3" />
             </a>
@@ -636,7 +638,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
               value={m.whole && m.den === 1 ? 1 : m.rem} grams={m.grams} serves={s.serves} tone={s.spice} urdu={s.urdu ? m.urdu : undefined}
               footer={
                 <div className="flex items-center gap-3 px-5 py-3">
-                  <img src="img/shan-bombay-biryani.jpg" alt="The Shan Special Bombay Biryani box" className="h-14 w-10 shrink-0 rounded-sm object-cover shadow-sm" />
+                  <img src="img/ammi-box.jpg" alt="The Shan Special Bombay Biryani box, held over the pot" className="h-14 w-10 shrink-0 rounded-sm object-cover shadow-sm" />
                   <p className="text-[13px] leading-5 text-muted-foreground">From this box: <span className="font-semibold text-foreground">two sachets of {RECIPE.sachetGrams} g</span>, each one feeds {RECIPE.sachetServes}.</p>
                 </div>
               } />
@@ -665,7 +667,7 @@ function Recipe({ page, s, set }: { page: number; s: Settings; set: (p: Partial<
           </>
         ) : step ? (
           <>
-            {STEP_PHOTOS[page - 1] ? (
+            {STEP_PHOTOS[page - 1]?.src ? (
               <figure className="-mx-5 mb-5 md:mx-0">
                 <img src={sized(STEP_PHOTOS[page - 1], 900, 560)} alt="" className="aspect-[16/10] w-full bg-secondary object-cover md:rounded-lg" />
                 <figcaption className="px-5 pt-1.5 md:px-0"><PhotoCredit p={STEP_PHOTOS[page - 1]} /></figcaption>
