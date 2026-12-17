@@ -20,10 +20,10 @@ const un = (id: string, by: string, slug: string): Photo => ({
 });
 /** Reference photos for each ingredient, keyed by its name in RECIPE.ingredients. */
 export const INGREDIENT_PHOTOS: Record<string, Photo> = {
-  "Meat on bones": un("photo-1759493321741-883fbf9f433c", "Satmar Meats", "raw-chicken-pieces-with-vegetables-on-a-wooden-board-1pj56A6OQgA"),
+  "Meat on bones": ammi("img/ammi-meat.jpg"),
   "Basmati rice": un("photo-1586201375761-83865001e31c", "Pierre Bamin", "raw-white-rice-grains-background--LdilhDx3sk"),
-  "Onions": un("photo-1742845794669-3ff1b66b8483", "Benjamin Jauregui", "finely-chopped-red-onions-ready-for-cooking-fo1Pa_mqbfo"),
-  "Tomatoes": un("photo-1760445529215-6fedada394cd", "Ahmet Koç", "hands-chopping-fresh-tomatoes-on-a-wooden-cutting-board-Hqz7Kna0IaM"),
+  "Onions": ammi("img/ammi-onions.jpg"),
+  "Tomatoes": ammi("img/ammi-tomato.jpg"),
   "Potatoes": un("photo-1518977676601-b53f82aba655", "Lars Blankers", "brown-potato-lot-B0s3Xndk6tw"),
   "Plain yogurt": un("photo-1571212515416-fef01fc43637", "micheile henderson", "a-bowl-of-yogurt-with-a-spoon-in-it-NFHeBysjCTI"),
   "Cooking oil": un("photo-1768689033119-c3ac1e437d20", "Xavier von Erlach", "golden-oil-pouring-from-a-metal-spout-into-a-container-dDWVq_XEhus"),
