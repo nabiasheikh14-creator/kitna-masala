@@ -104,7 +104,7 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   ctx.closePath();
 }
 
-const C = { ink: "#2E1512", cream: "#F3E8CC", paper: "#FBF6E9", carrot: "#F96015", muted: "#6B5244" };
+const C = { ink: "#2E1512", cream: "#F9F6EE", paper: "#F9F6EE", carrot: "#F96015", muted: "#675450" };
 
 /** "2/3 sachet", centred: a small numerator, slash and denominator in the same font,
     so every fraction has the same width rhythm. */

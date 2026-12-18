@@ -5,25 +5,25 @@
 @font-face { font-family: "Adventor"; src: url("/fonts/TeXGyreAdventor-bolditalic.woff2") format("woff2"); font-weight: 600 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Gulzar"; src: url("/fonts/Gulzar-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 :root, [data-theme="light"] {
-  --background: #F3E8CC;
+  --background: #F9F6EE;
   --foreground: #2E1512;
-  --card: #FBF6E9;
+  --card: #F9F6EE;
   --card-foreground: #2E1512;
-  --popover: #FBF6E9;
+  --popover: #F9F6EE;
   --popover-foreground: #2E1512;
   --primary: #2E1512;
-  --primary-foreground: #F3E8CC;
-  --secondary: #E9DBB8;
+  --primary-foreground: #F9F6EE;
+  --secondary: #F9EDE1;
   --secondary-foreground: #2E1512;
-  --muted: #E9DBB8;
-  --muted-foreground: #6B5244;
-  --accent: #E9DBB8;
+  --muted: #F9EDE1;
+  --muted-foreground: #675450;
+  --accent: #F9EDE1;
   --accent-foreground: #2E1512;
   --destructive: #D52518;
-  --destructive-foreground: #FBF6E9;
+  --destructive-foreground: #F9F6EE;
   --destructive-ink: #B01E14;
-  --border: #D6C39C;
-  --input: #8A7155;
+  --border: #DDD6CF;
+  --input: #8C7D77;
   --ring: #2E1512;
   --overlay: rgba(46, 21, 18, 0.45);
   --brand: #F96015;
@@ -32,11 +32,11 @@
   --highlight: #FFC926;
   --highlight-foreground: #2E1512;
   --hara: #18542A;
-  --hara-foreground: #F3E8CC;
+  --hara-foreground: #F9F6EE;
   --kiwi: #9ABC05;
   --kiwi-foreground: #2E1512;
   --neel: #233C9B;
-  --neel-foreground: #F3E8CC;
+  --neel-foreground: #F9F6EE;
 }
 :root {
   --space-1: 4px;

@@ -101,7 +101,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
                 <div className="absolute left-1/2 top-2 z-10 h-[16px] w-[64px] -translate-x-1/2 rounded-full bg-black" />
                 <div className="flex items-center justify-between px-4 pb-2 pt-8 text-[10px] font-bold">
                   <span>Compare your pot</span>
-                  <span className="grid size-5 place-items-center rounded-full bg-[#F3E8CC] text-foreground"><X className="size-3" /></span>
+                  <span className="grid size-5 place-items-center rounded-full bg-[#F9F6EE] text-foreground"><X className="size-3" /></span>
                 </div>
                 <div className="grid flex-1 grid-cols-2 gap-1.5 px-1.5">
                   <div className="relative overflow-hidden rounded-[14px] bg-black">
@@ -124,7 +124,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
             </div>
             {/* the verdict, outside the phone: the cook decides, the app doesn't */}
             <div className={cn("absolute z-30 hidden whitespace-nowrap rounded-md px-3 py-2 text-[12px] font-extrabold shadow-xl transition-all duration-500 md:-left-32 md:top-[20%] md:block",
-              match ? "scale-100 bg-brand text-brand-foreground opacity-100" : "scale-90 bg-[#F3E8CC] text-foreground opacity-95")}>
+              match ? "scale-100 bg-brand text-brand-foreground opacity-100" : "scale-90 bg-[#F9F6EE] text-foreground opacity-95")}>
               {match ? "They match. Next step →" : `Not yet · about ${mins} min`}
             </div>
           </div>
@@ -134,7 +134,7 @@ export function CompareSection({ onTry }: { onTry: () => void }) {
             <div className="flex flex-col items-center gap-2 md:flex-row md:justify-center md:gap-3">
               <Button variant="brand" onClick={onTry} className="h-11 max-md:px-3 max-md:text-[13px]">Try it on a step <ArrowRight /></Button>
               <span className={cn("whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-extrabold transition-colors duration-500 md:hidden",
-                match ? "bg-brand text-brand-foreground" : "bg-[#F3E8CC] text-foreground")}>{match ? "They match ✓" : `Not yet · ${mins} min`}</span>
+                match ? "bg-brand text-brand-foreground" : "bg-[#F9F6EE] text-foreground")}>{match ? "They match ✓" : `Not yet · ${mins} min`}</span>
             </div>
           </div>
           <Leader wrap={wrap} phone={phone} box={box} target={note.at} tone="cream" deps={[n]} />

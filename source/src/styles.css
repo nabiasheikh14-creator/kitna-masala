@@ -17,7 +17,7 @@
 #km-ar { position: fixed; inset: 0; z-index: 0; display: none; overflow: hidden; }
 html.km-scan { background: #000; }
 /* The cooking screens sit on kagaz (paper), a lighter cream than the landing page */
-html.km-recipe { --background: #FBF6E9; --background-rgb: 251 246 233; }
+html.km-recipe { --background: #F9F6EE; --background-rgb: 249 246 238; }
 html.km-scan #km-ar { display: block; }
 #root { position: relative; z-index: 1; }
 #km-ar a-scene, #km-ar video { position: absolute !important; }
@@ -35,7 +35,7 @@ html.km-scan #km-ar { display: block; }
 
 /* The viewfinder: four corners, no box */
 .km-frame {
-  --c: rgba(251,246,233,.95); --l: 28px; --w: 3px;
+  --c: rgba(249,246,238,.95); --l: 28px; --w: 3px;
   background:
     linear-gradient(var(--c),var(--c)) top left / var(--l) var(--w),
     linear-gradient(var(--c),var(--c)) top left / var(--w) var(--l),
@@ -50,9 +50,9 @@ html.km-scan #km-ar { display: block; }
 
 /* A quiet woven pattern where Ammi's photos will go */
 .km-weave {
-  background-color: rgba(243,232,204,.06);
-  background-image: repeating-linear-gradient(45deg, rgba(243,232,204,.07) 0 1px, transparent 1px 12px),
-                    repeating-linear-gradient(-45deg, rgba(243,232,204,.07) 0 1px, transparent 1px 12px);
+  background-color: rgba(249,246,238,.06);
+  background-image: repeating-linear-gradient(45deg, rgba(249,246,238,.07) 0 1px, transparent 1px 12px),
+                    repeating-linear-gradient(-45deg, rgba(249,246,238,.07) 0 1px, transparent 1px 12px);
 }
 .km-yt iframe { width: 100%; height: 100%; display: block; }
 
@@ -60,7 +60,7 @@ html.km-scan #km-ar { display: block; }
 .km-linen {
   background-image:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .8  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-    repeating-linear-gradient(0deg, rgba(243,232,204,.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(249,246,238,.035) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px);
   opacity: .22; mix-blend-mode: soft-light;
 }
@@ -72,16 +72,16 @@ html.km-scan #km-ar { display: block; }
 }
 
 /* lace-edged card: a scallop on every edge, a punched line inside */
-.km-lace { padding: 11px; background: radial-gradient(circle at center, #FBF6E9 10.4px, transparent 11px) 0 0 / 22px 22px round;
+.km-lace { padding: 11px; background: radial-gradient(circle at center, #F9F6EE 10.4px, transparent 11px) 0 0 / 22px 22px round;
   filter: drop-shadow(0 40px 50px rgba(0,0,0,.45)) drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
-.km-lace-in { position: relative; background: #FBF6E9; border-radius: 2px; }
+.km-lace-in { position: relative; background: #F9F6EE; border-radius: 2px; }
 .km-lace-in::before { content: ""; position: absolute; inset: 7px; border: 1.5px dotted rgba(46,21,18,.28); border-radius: 2px; pointer-events: none; }
 
 /* postage stamp with perforated edges */
 .km-stamp { width: 98px; padding: 6px;
-  background: radial-gradient(circle at center, transparent 3px, #F3E8CC 3.4px) -4px -4px / 8px 8px;
+  background: radial-gradient(circle at center, transparent 3px, #F9F6EE 3.4px) -4px -4px / 8px 8px;
   filter: drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
-.km-stamp-in { background: #18542A; color: #F3E8CC; padding: 8px 9px 9px; outline: 1.5px solid rgba(243,232,204,.7); outline-offset: -5px; }
+.km-stamp-in { background: #18542A; color: #F9F6EE; padding: 8px 9px 9px; outline: 1.5px solid rgba(249,246,238,.7); outline-offset: -5px; }
 
 .km-cut { transition: transform .9s cubic-bezier(.3,.8,.2,1); }
 .km-seal-spin { transform-origin: 60px 60px; }
@@ -194,3 +194,19 @@ html.km-scan #km-ar { display: block; }
 
 /* A-Frame injects VR/AR entry buttons; this app never uses them */
 .a-enter-vr, .a-enter-ar, .a-enter-vr-button, .a-enter-ar-button, .a-orientation-modal { display: none !important; }
+
+/* Point · Scan · Cook chips on the hero phone. Touch screens always show the words;
+   with a mouse they sit as numbers and open when you hover the panel. */
+.km-chip { gap: 12px; padding: 9px 15px 9px 9px; transition: gap .35s ease, padding .35s ease; }
+.km-chip .km-label { display: block; overflow: hidden; white-space: nowrap; max-width: 200px; transition: max-width .4s cubic-bezier(.3,.7,.3,1), opacity .25s ease; }
+@media (hover: hover) {
+  .km-chip { gap: 0; padding: 9px; }
+  .km-chip .km-label { max-width: 0; opacity: 0; }
+  .km-scan-panel:hover .km-chip, .km-chip:hover { gap: 12px; padding: 9px 15px 9px 9px; }
+  .km-scan-panel:hover .km-chip .km-label, .km-chip:hover .km-label { max-width: 200px; opacity: 1; }
+  .km-scan-panel:hover .km-chip:nth-child(2), .km-scan-panel:hover .km-chip:nth-child(2) .km-label { transition-delay: .18s; }
+  .km-scan-panel:hover .km-chip:nth-child(3), .km-scan-panel:hover .km-chip:nth-child(3) .km-label { transition-delay: .36s; }
+}
+@keyframes kmFloat { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+.km-float { animation: kmFloat 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .km-float { animation: none; } .km-chip, .km-chip .km-label { transition: none; } }

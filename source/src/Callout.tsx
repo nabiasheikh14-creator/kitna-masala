@@ -38,12 +38,12 @@ export function Leader({ wrap, phone, box, target, tone = "ink", deps = [] }: {
   }, [target[0], target[1], ...deps]);
 
   if (!g) return null;
-  const c = tone === "ink" ? "#2E1512" : "#F3E8CC";
+  const c = tone === "ink" ? "#2E1512" : "#F9F6EE";
   return (
     <svg aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-visible" width={g.w} height={g.h}>
       <path key={g.d} d={g.d} fill="none" stroke={c} strokeWidth="1.25" className="km-leader-line" pathLength={1} />
       <circle cx={g.x} cy={g.y} r="11" fill="none" stroke={c} strokeOpacity=".35" className="km-leader-ring" />
-      <circle cx={g.x} cy={g.y} r="4" fill="#F96015" stroke={tone === "ink" ? "#FBF6E9" : "#2E1512"} strokeWidth="1.5" />
+      <circle cx={g.x} cy={g.y} r="4" fill="#F96015" stroke={tone === "ink" ? "#F9F6EE" : "#2E1512"} strokeWidth="1.5" />
     </svg>
   );
 }

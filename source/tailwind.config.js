@@ -3,7 +3,7 @@ const names = ["background","foreground","card","card-foreground","popover","pop
   "secondary","secondary-foreground","muted","muted-foreground","accent","accent-foreground","destructive","destructive-foreground",
   "destructive-ink","border","input","ring","overlay","brand","brand-foreground","brand-ink"];
 // Colours with an alpha modifier (bg-foreground/35) need the hex, so those few are listed as rgb
-const rgb = { foreground: "46 21 18", background: "243 232 204", card: "251 246 233", primary: "46 21 18", "primary-foreground": "243 232 204", border: "214 195 156" };
+const rgb = { foreground: "46 21 18", background: "249 246 238", card: "249 246 238", primary: "46 21 18", "primary-foreground": "249 246 238", border: "221 214 207" };
 module.exports = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {

@@ -372,18 +372,18 @@ async function stampPhoto(file: File, s: Settings): Promise<Blob> {
   const W = 1080, H = 1350, band = 210;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d")!;
-  x.fillStyle = "#FBF6E9"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#F9F6EE"; x.fillRect(0, 0, W, H);
   // the photo, cropped to fill everything above the band
   const ph = H - band, k = Math.max(W / photo.width, ph / photo.height);
   const w = photo.width * k, h = photo.height * k;
   x.save(); x.beginPath(); x.rect(0, 0, W, ph); x.clip();
   x.drawImage(photo, (W - w) / 2, (ph - h) / 2, w, h); x.restore();
   // the band: logo on the left, the line on the right
-  x.fillStyle = "#F3E8CC"; x.fillRect(0, ph, W, band);
+  x.fillStyle = "#F9F6EE"; x.fillRect(0, ph, W, band);
   if (logo) { const lh = 130, lw = (logo.width / logo.height) * lh || 240; x.drawImage(logo, 56, ph + (band - lh) / 2, lw, lh); }
   x.fillStyle = "#2E1512"; x.textAlign = "right"; x.textBaseline = "alphabetic";
   x.font = "700 52px Adventor, sans-serif"; x.fillText("Bas itna.", W - 56, ph + 96);
-  x.font = "400 32px Adventor, sans-serif"; x.fillStyle = "#6B5244";
+  x.font = "400 32px Adventor, sans-serif"; x.fillStyle = "#675450";
   x.fillText(`${RECIPE.name} for ${s.serves}`, W - 56, ph + 148);
   return new Promise((ok) => c.toBlob((b) => ok(b!), "image/jpeg", 0.9));
 }

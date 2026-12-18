@@ -23,9 +23,9 @@ function ScreenScan({ on }: { on: boolean }) {
         </div>
       </div>
       <div className={cn("km-found absolute inset-x-0 top-[9%] flex justify-center", on && "km-on")}>
-        <span className="rounded-full bg-[#FBF6E9] px-3 py-1 text-[11px] font-bold text-foreground">Found it</span>
+        <span className="rounded-full bg-[#F9F6EE] px-3 py-1 text-[11px] font-bold text-foreground">Found it</span>
       </div>
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-5 pt-10 text-center text-[11px] font-semibold text-[#F3E8CC]/80">
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-5 pt-10 text-center text-[11px] font-semibold text-[#F9F6EE]/80">
         Point at the front of the box
       </div>
     </div>
@@ -47,17 +47,17 @@ function ScreenMeasure({ on }: { on: boolean }) {
         <img src="img/shan-bombay-biryani.jpg" alt="" className="w-full rounded-[3px]" />
         <div className="absolute inset-0 rounded-[3px] bg-[#2E1512]/45" />
         {/* the sachet drawn onto the box */}
-        <div className="absolute inset-x-[28%] top-[8%] h-[34%] overflow-hidden rounded-[4px] border-2 border-[#FBF6E9] bg-[#FBF6E9]/15">
+        <div className="absolute inset-x-[28%] top-[8%] h-[34%] overflow-hidden rounded-[4px] border-2 border-[#F9F6EE] bg-[#F9F6EE]/15">
           <div className="absolute inset-x-0 bottom-0 bg-brand transition-[height] duration-700 ease-out" style={{ height: `${m.value * 100}%` }} />
         </div>
-        <div className="absolute inset-x-[16%] border-t-2 border-dashed border-[#FBF6E9] transition-[top] duration-700 ease-out" style={{ top: `${8 + 34 * (1 - m.value)}%` }} />
-        <div className="absolute inset-x-[10%] bottom-[9%] rounded-md bg-[#FBF6E9] px-2 py-2 text-center text-foreground">
+        <div className="absolute inset-x-[16%] border-t-2 border-dashed border-[#F9F6EE] transition-[top] duration-700 ease-out" style={{ top: `${8 + 34 * (1 - m.value)}%` }} />
+        <div className="absolute inset-x-[10%] bottom-[9%] rounded-md bg-[#F9F6EE] px-2 py-2 text-center text-foreground">
           <p className="text-[8px] font-extrabold tracking-[0.3em] text-brand-ink">BAS ITNA</p>
           <p key={m.fraction} className="km-tick text-[22px] font-extrabold leading-tight tracking-[-0.02em]"><Frac num={m.num} den={m.den} /> sachet</p>
           <p className="text-[9px] font-semibold text-muted-foreground">about {m.grams} g · for {SERVES[i]}</p>
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 rounded-t-[14px] bg-[#FBF6E9] p-3">
+      <div className="absolute inset-x-0 bottom-0 rounded-t-[14px] bg-[#F9F6EE] p-3">
         <div className="grid grid-cols-4 gap-1">
           {SERVES.map((n, k) => (
             <span key={n} className={cn("rounded-[5px] border py-1 text-center text-[11px] font-bold transition-colors duration-300",
@@ -80,22 +80,22 @@ function ScreenCook({ on }: { on: boolean }) {
   }, [on]);
   const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
   return (
-    <div className="absolute inset-0 bg-[#F3E8CC] px-4 pt-9 text-foreground">
+    <div className="absolute inset-0 bg-[#F9F6EE] px-4 pt-9 text-foreground">
       <div className="flex items-center gap-2">
-        <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#E9DBB8]"><div className="h-full w-1/2 bg-foreground" /></div>
+        <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#F9EDE1]"><div className="h-full w-1/2 bg-foreground" /></div>
         <span className="text-[8px] font-bold text-muted-foreground">Step 2 of 5</span>
       </div>
       <p className="mt-4 text-[8px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Step 2</p>
       <p className="mt-1 text-[19px] font-extrabold leading-[1.1] tracking-[-0.02em]">Meat and masala</p>
       <p className="mt-2 text-[10px] leading-[15px] text-foreground/85">Add the <b className="font-bold text-foreground">meat, garlic, ginger, yogurt, potatoes</b> and <b className="font-bold text-foreground">your masala</b>. Stir-fry for <b className="font-bold text-foreground">10 minutes</b>.</p>
-      <div className="mt-3 flex items-center justify-between rounded-md border border-border bg-[#FBF6E9] px-3 py-2">
+      <div className="mt-3 flex items-center justify-between rounded-md border border-border bg-[#F9F6EE] px-3 py-2">
         <div>
           <p className="text-[7px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Stir-fry</p>
           <p className="text-[20px] font-extrabold leading-6 tabular-nums tracking-[-0.02em]">{mm}:{ss}</p>
         </div>
         <span className="rounded-[5px] bg-foreground px-2.5 py-1 text-[9px] font-bold text-background">Pause</span>
       </div>
-      <div className="mt-2 rounded-md bg-[#E9DBB8] px-3 py-2">
+      <div className="mt-2 rounded-md bg-[#F9EDE1] px-3 py-2">
         <p className="text-[8px] font-bold">Look for</p>
         <p className="text-[9.5px] leading-[14px]">Meat soft when pressed, a thick masala, oil sitting on top.</p>
       </div>

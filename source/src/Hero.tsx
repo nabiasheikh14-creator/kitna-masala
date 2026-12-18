@@ -18,9 +18,9 @@ function DesktopQR() {
     return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
   }, []);
   return (
-    <div className="km-rise mx-auto mt-8 hidden w-fit flex-col items-center gap-3 md:flex" style={{ ["--d" as any]: "820ms" }}>
-      <div className="size-[88px] shrink-0 rounded-md bg-[#FBF6E9] p-2 [&_path]:fill-[#2E1512] [&_rect]:fill-transparent" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
-      <p className="max-w-[16rem] text-[14px] leading-5 opacity-80"><span className="font-bold opacity-100">On a laptop?</span> Scan this with your phone. The camera works best pointed at the box on your counter.</p>
+    <div className="km-rise mt-10 hidden max-w-[32rem] items-center gap-4 border-t border-primary-foreground/25 pt-6 md:flex" style={{ ["--d" as any]: "820ms" }}>
+      <div className="size-[76px] shrink-0 rounded-md bg-[#FFFFFF] p-2 [&_path]:fill-[#2E1512] [&_rect]:fill-transparent" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
+      <p className="text-[14px] leading-[21px] text-primary-foreground/80"><span className="font-bold text-primary-foreground">On a laptop?</span> Scan this with your phone. The camera works best pointed at the box on your counter.</p>
     </div>
   );
 }
@@ -47,7 +47,7 @@ function TileMotif({ color }: { color: string }) {
 function Tiles() {
   const layers = [
     { id: "dk", c: "rgba(0,0,0,.42)", o: 1 },
-    { id: "lt", c: "rgba(243,232,204,.085)", o: 0 },
+    { id: "lt", c: "rgba(249,246,238,.085)", o: 0 },
   ];
   return (
     <div aria-hidden className="km-tiles pointer-events-none absolute inset-0 opacity-90">
@@ -62,6 +62,16 @@ function Tiles() {
         {layers.map((l) => <rect key={l.id} width="100%" height="100%" fill={`url(#km-tile-${l.id})`} />)}
       </svg>
     </div>
+  );
+}
+
+
+function TilesLight() {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
+      <defs><pattern id="km-tile-light" width={TILE} height={TILE} patternUnits="userSpaceOnUse"><TileMotif color="rgba(46,21,18,.07)" /></pattern></defs>
+      <rect width="100%" height="100%" fill="url(#km-tile-light)" />
+    </svg>
   );
 }
 
@@ -130,7 +140,7 @@ function Sachet({ value }: { value: number }) {
         <clipPath id="km-sachet-in"><rect x="24" y="50" width="152" height="186" rx="4" /></clipPath>
       </defs>
       {/* body */}
-      <rect x="20" y="30" width="160" height="210" rx="10" fill="#FBF6E9" stroke="#2E1512" strokeWidth="3" />
+      <rect x="20" y="30" width="160" height="210" rx="10" fill="#F9F6EE" stroke="#2E1512" strokeWidth="3" />
       <foreignObject x="24" y="50" width="152" height="186" clipPath="url(#km-sachet-in)">
         <canvas ref={canvas} style={{ width: 152, height: 186, display: "block" }} />
       </foreignObject>
@@ -172,13 +182,13 @@ function Seal({ className }: { className?: string }) {
     <svg aria-hidden viewBox="0 0 120 120" className={cn("km-seal", className)}>
       <defs><path id="km-seal-path" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
       <circle cx="60" cy="60" r="57" fill="#2E1512" />
-      <circle cx="60" cy="60" r="53" fill="none" stroke="#F3E8CC" strokeOpacity=".35" strokeDasharray="1 3" />
+      <circle cx="60" cy="60" r="53" fill="none" stroke="#F9F6EE" strokeOpacity=".35" strokeDasharray="1 3" />
       <g className="km-seal-spin">
-        <text fill="#F3E8CC" fontSize="9.6" fontWeight="800"><textPath href="#km-seal-path" textLength="272" lengthAdjust="spacing">{text}</textPath></text>
+        <text fill="#F9F6EE" fontSize="9.6" fontWeight="800"><textPath href="#km-seal-path" textLength="272" lengthAdjust="spacing">{text}</textPath></text>
       </g>
       {/* a small chilli */}
       <path d="M50 66 C52 56 62 50 72 52 C66 55 60 60 56 70 C54 73 49 71 50 66 Z" fill="#F96015" />
-      <path d="M71 52 C72 48 75 46 78 47" stroke="#F3E8CC" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M71 52 C72 48 75 46 78 47" stroke="#F9F6EE" strokeWidth="2" fill="none" strokeLinecap="round" />
     </svg>
   );
 }
@@ -198,71 +208,84 @@ export function Hero({ s, set, onStart, onRecipe }: { s: Settings; set: (p: Part
 
   const pick = (n: number) => { setAuto(false); setDemo(n); };
 
+  const steps = [
+    { n: "1", t: "Point.", d: "Your phone at the box", pos: "left-4 top-[16%] md:left-8" },
+    { n: "2", t: "Scan.", d: "It finds your share", pos: "right-4 top-[36%] md:right-6" },
+    { n: "3", t: "Cook.", d: "Step by step, with Ammi", pos: "left-3 top-[45%] md:left-4 md:top-[54%]" },
+  ];
   return (
     <section className="km-hero relative isolate overflow-hidden bg-primary text-primary-foreground">
-      <div className="km-linen absolute inset-0" aria-hidden />
-      <Tiles />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-primary to-transparent" />
-
-      <div className="relative mx-auto grid max-w-6xl items-center justify-items-center gap-14 px-5 pb-20 pt-28 text-center md:gap-16 md:px-8 md:pb-28 md:pt-36">
-        <div className="flex flex-col items-center">
-          <h1 className="text-[54px] font-extrabold leading-[0.96] tracking-[-0.04em] sm:text-[72px] lg:text-[92px]">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-16 md:px-8 md:pb-24 md:pt-32">
+        <div className="flex flex-col items-start text-left">
+          <h1 className="text-[56px] font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-[76px] lg:text-[100px]">
             <span className="km-line"><span style={{ ["--d" as any]: "180ms" }}>Kitna</span></span>{" "}
             <span className="km-line"><span style={{ ["--d" as any]: "260ms" }}>masala?</span></span>
             <br />
-            <span className="km-line"><span className="text-brand" style={{ ["--d" as any]: "380ms" }}>Bas itna.</span></span>
+            <span className="km-line"><span className="text-[#EA5410]" style={{ ["--d" as any]: "380ms" }}>Bas itna.</span></span>
           </h1>
-          <p className="km-rise mx-auto mt-6 max-w-[32rem] text-[17px] leading-7 opacity-80" style={{ ["--d" as any]: "600ms" }}>
-            Ammi never measured. She'd tip the packet, look at the pot, and tip a little more. If you're cooking for two, far from her kitchen, point your phone at the box and it'll show you where to stop.
+          <p className="km-rise mt-6 max-w-[32rem] text-[17px] leading-7 text-primary-foreground/85 md:text-[19px] md:leading-[30px]" style={{ ["--d" as any]: "600ms" }}>
+            Ammi never measured. She'd tip the packet, look at the pot, and tip a little more. If you're cooking for two, far from her kitchen, point your phone at the box and it'll show you where to stop.
           </p>
-          <div className="km-rise mt-9 grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:justify-center sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
+          <div className="km-rise mt-9 grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3" style={{ ["--d" as any]: "700ms" }}>
             <Button variant="brand" size="lg" onClick={onStart} className="px-4 sm:px-6"><Camera /> Start camera</Button>
-            <Button size="lg" onClick={onRecipe} className="border border-primary-foreground/30 bg-transparent px-4 text-primary-foreground hover:bg-primary-foreground/10 sm:px-6">
+            <Button size="lg" onClick={onRecipe} className="border border-primary-foreground/60 bg-transparent px-4 text-primary-foreground hover:bg-primary-foreground/10 sm:px-6">
               See the recipe
             </Button>
           </div>
-          <p className="km-rise mx-auto mt-4 max-w-[30rem] text-[13.5px] leading-5 opacity-70" style={{ ["--d" as any]: "760ms" }}>
-            Works with the <strong className="font-bold opacity-100">Shan Special Bombay Biryani</strong> box for now, in your phone's browser. No app to download.
+          <p className="km-rise mt-4 max-w-[30rem] text-[13.5px] leading-5 text-primary-foreground/75 md:hidden" style={{ ["--d" as any]: "760ms" }}>
+            Works with the <strong className="font-bold text-primary-foreground">Shan Special Bombay Biryani</strong> box for now, in your phone's browser. No app to download.
           </p>
           <DesktopQR />
         </div>
 
-        {/* the specimen card */}
-        <div className="relative mx-auto w-full max-w-[380px] md:max-w-[420px]">
-          <div className="km-card-in"><div className="km-tilt">
-            <div className="km-float">
-              <p className="sr-only">Example: the share of one sachet of Shan Special Bombay Biryani for 1, 2, 4 or 6 people.</p>
-              <div className="km-lace">
-                <div className="km-lace-in px-6 pb-6 pt-5 text-foreground">
-                  <div className="mx-auto mt-2 w-[62%]"><Sachet value={m.value} /></div>
-                  <div className="mt-4 flex justify-center border-t border-foreground/15 pt-4 text-center">
+        {/* the phone, scanning the box */}
+        <div className="km-rise relative w-full" style={{ ["--d" as any]: "500ms" }}>
+          <div className="km-scan-panel relative flex h-[600px] items-center justify-center overflow-hidden rounded-[24px] bg-[#F9EDE1] md:h-[640px] md:rounded-[28px]">
+            <TilesLight />
+            <div className="relative h-[544px] w-[262px] rounded-[40px] bg-primary p-[9px] md:h-[600px] md:w-[290px] md:rounded-[44px]">
+              <div className="relative h-full w-full overflow-hidden rounded-[32px] bg-[#1B0D0B] md:rounded-[36px]">
+                <img src="img/scan-view.jpg" alt="The camera view: a hand holding the Shan Special Bombay Biryani box over the pot" className="absolute inset-0 h-full w-full object-cover" />
+                <div aria-hidden className="absolute left-1/2 top-3 h-5 w-[76px] -translate-x-1/2 rounded-full bg-black" />
+                <p className="absolute left-1/2 top-[46px] -translate-x-1/2 whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-[12px] font-bold text-brand-foreground">Box found</p>
+                <svg aria-hidden viewBox="0 0 272 582" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><path d="M24 108v-28h28M248 108v-28h-28M24 300v28h28M248 300v28h-28" fill="none" stroke="#F9F6EE" strokeWidth="3" strokeLinecap="round" /></svg>
+                <div className="absolute inset-x-2.5 bottom-2.5 rounded-[22px] bg-background px-4 pb-3.5 pt-4 text-foreground md:rounded-[26px]">
+                  <p className="sr-only">Example: the share of one sachet of Shan Special Bombay Biryani for 1, 2, 4 or 6 people.</p>
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-[64px] shrink-0 md:w-[76px]"><Sachet value={m.value} /></div>
                     <div aria-live="polite">
-                      <p key={m.fraction} className="km-tick text-[52px] font-extrabold leading-none tracking-[-0.02em]"><Frac num={m.num} den={m.den} /></p>
-                      <p className="mt-1 text-[13px] font-semibold text-muted-foreground">sachet · about {m.grams} g</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-ink">Bas itna</p>
+                      <p key={m.fraction} className="km-tick mt-1 text-[40px] font-extrabold leading-none tracking-[-0.02em] md:text-[44px]"><Frac num={m.num} den={m.den} /></p>
+                      <p className="mt-1.5 whitespace-nowrap text-[12.5px] font-bold text-muted-foreground md:text-[13px]">sachet · about {m.grams} g</p>
                     </div>
                   </div>
-                  <div className="mt-4">
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Try it: cooking for</p>
-                    <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Cooking for">
-                      {SERVES.map((n) => (
-                        <button
-                          key={n} role="radio" aria-checked={serves === n} onClick={() => pick(n)}
-                          className={cn("relative h-11 overflow-hidden rounded-md border text-[15px] font-bold transition-colors",
-                            serves === n ? "border-foreground bg-foreground text-background" : "border-border bg-transparent hover:bg-accent")}
-                        >
-                          {n}
-                          {auto && serves === n ? <span className="km-progress absolute inset-x-0 bottom-0 h-[3px] bg-brand" /> : null}
-                        </button>
-                      ))}
-                    </div>
+                  <p className="mb-1.5 mt-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Cooking for</p>
+                  <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Cooking for">
+                    {SERVES.map((n) => (
+                      <button
+                        key={n} role="radio" aria-checked={serves === n} onClick={() => pick(n)}
+                        className={cn("relative h-11 overflow-hidden rounded-md border text-[14px] font-bold transition-colors",
+                          serves === n ? "border-foreground bg-foreground text-background" : "border-border bg-transparent hover:bg-accent")}
+                      >
+                        {n}
+                        {auto && serves === n ? <span className="km-progress absolute inset-x-0 bottom-0 h-[3px] bg-brand" /> : null}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
             </div>
+            <ol aria-label="How it works" className="pointer-events-none absolute inset-0 m-0 list-none p-0">
+              {steps.map((st, i) => (
+                <li key={st.n} className={cn("km-float km-chip pointer-events-auto absolute flex items-center rounded-full border border-border bg-background text-foreground shadow-[0_12px_28px_rgba(46,21,18,0.16)]", st.pos)} style={{ animationDelay: `${-1.7 * i}s` }}>
+                  <span className={cn("grid size-[26px] shrink-0 place-items-center rounded-full text-[13px] font-bold", i === 2 ? "bg-brand text-brand-foreground" : "bg-foreground text-background")}>{st.n}</span>
+                  <span className="km-label">
+                    <strong className="block text-[15px] leading-[19px]">{st.t}</strong>
+                    <span className="block whitespace-nowrap text-[12px] leading-4 text-muted-foreground">{st.d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
-          </div>
-          <Stamp className="km-stamp-in-anim absolute -right-3 -top-8 md:-right-10 md:-top-10" />
-          <Seal className="km-seal-in absolute -bottom-12 -left-3 w-[96px] md:-bottom-16 md:-left-20 md:w-[128px]" />
         </div>
       </div>
     </section>
